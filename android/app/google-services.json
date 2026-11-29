@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "110510401246",
+    "project_id": "wspace-a0663",
+    "storage_bucket": "wspace-a0663.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110510401246:android:a1cedbb766e4d5eeb8844f",
+        "android_client_info": {
+          "package_name": "com.example.wspace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAxFG04WtpmM2hhZlWBZrMbWhCs38GL0Pg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110510401246:android:a3de19d2906e0703b8844f",
+        "android_client_info": {
+          "package_name": "com.example.wspace_admins"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAxFG04WtpmM2hhZlWBZrMbWhCs38GL0Pg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
