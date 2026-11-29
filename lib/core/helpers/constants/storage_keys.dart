@@ -1,0 +1,5 @@
+abstract class StorageKeys {
+  static const String hasSeenOnboarding = "has_seen_onboarding";
+  static const String selectedGovernorate = "selected_governorate";
+  static const String selectedCity = "selected_city";
+}
