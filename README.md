@@ -1,6 +1,6 @@
 # Wspace
 
-<!-- Add design preview image here via GitHub -->
+<img width="527" height="237" alt="image" src="https://github.com/user-attachments/assets/b524cdbf-7a91-4beb-a163-b3cd7e6dcb04" />
 
 ## About the Project
 
