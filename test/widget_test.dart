@@ -7,13 +7,12 @@ void main() {
   testWidgets("WspaceApp renders base setup placeholder in RTL", (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(WspaceApp(appRouter: AppRouter()));
+    await tester.pumpWidget(
+      WspaceApp(appRouter: AppRouter(), initialRoute: ""),
+    );
     await tester.pumpAndSettle();
 
-    expect(
-      find.text("تم تهيئة البنية الأساسية للتطبيق بنجاح"),
-      findsOneWidget,
-    );
+    expect(find.text("تم تهيئة البنية الأساسية للتطبيق بنجاح"), findsOneWidget);
     final textElement = tester.element(
       find.text("تم تهيئة البنية الأساسية للتطبيق بنجاح"),
     );

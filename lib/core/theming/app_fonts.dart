@@ -61,24 +61,4 @@ abstract class AppFonts {
     fontWeight: FontWeightHelper.bold,
     color: AppColors.white,
   );
-
-  static ThemeData get appTheme => ThemeData(
-    useMaterial3: true,
-    fontFamily: cairo,
-    scaffoldBackgroundColor: AppColors.scaffoldBackground,
-    primaryColor: AppColors.primaryColor,
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.primaryColor,
-      secondary: AppColors.secondaryColor,
-      surface: AppColors.white,
-      error: AppColors.errorRed,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.white,
-      foregroundColor: AppColors.primaryColor,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: true,
-    ),
-  );
 }
