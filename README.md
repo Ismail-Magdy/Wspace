@@ -1,59 +1,63 @@
 # Wspace
 
-<img width="527" height="237" alt="image" src="https://github.com/user-attachments/assets/b524cdbf-7a91-4beb-a163-b3cd7e6dcb04" />
+<img width="527" height="237" alt="معاينة Wspace" src="https://github.com/user-attachments/assets/b524cdbf-7a91-4beb-a163-b3cd7e6dcb04" />
 
-## About the Project
+## عن المشروع
 
-**Wspace** is a mobile platform that aggregates coworking spaces, study rooms, and meeting spaces across Egypt's 27 governorates.
+**Wspace** تطبيق يهدف إلى جمع مساحات العمل المشتركة وغرف الدراسة والاجتماعات في مختلف محافظات مصر.
 
-Designed for students, freelancers, and remote workers, Wspace simplifies finding and booking the right workspace. Users can browse contracted spaces by governorate and city, explore available room types (shared seating areas vs. private rooms), compare pricing and active offers, book sessions seamlessly, and earn loyalty points redeemable for future discounts.
+يستهدف التطبيق الطلاب والعاملين المستقلين والعاملين عن بُعد، ويساعدهم على اكتشاف مساحات العمل حسب المحافظة والمدينة، والاطلاع على أنواع الغرف والأسعار والعروض، ثم حجز جلسة ومتابعة حالتها. وتشمل الرؤية المستقبلية نقاط الولاء وكوبونات الخصم والمفضلة والإشعارات.
 
-Workspace listings, room availability, and promotional banners are dynamically managed through an internal companion Admin Application sharing the same cloud backend.
+## الوظائف المستهدفة
 
-## Core Product Capabilities
+> الوظائف التالية تمثل رؤية المنتج، ولم تُنفذ كلها في المستودع الحالي. راجع وثائق المشروع لمعرفة الحالة والمتطلبات بالتفصيل.
 
-- Governorate and city-based workspace discovery across all 27 Egyptian governorates.
-- Detailed workspace profiles including amenities, working hours, Google Maps location, and room breakdowns.
-- End-to-end session booking flow with unique booking confirmation codes and status tracking.
-- Loyalty points accumulation and discount code redemption.
-- Saved favorite workspaces and real-time in-app notifications.
+- اكتشاف المساحات حسب المحافظة والمدينة.
+- عرض تفاصيل المساحة، مثل المرافق وساعات العمل والموقع والغرف المتاحة.
+- حجز الجلسات والحصول على رمز تأكيد ومتابعة حالة الحجز.
+- كسب نقاط الولاء واستخدام أكواد الخصم.
+- حفظ المساحات في المفضلة واستقبال الإشعارات.
 
-## Project Architecture
+## البنية الحالية للمشروع
 
-Wspace is built with Flutter using a modular **Clean Architecture** (`presentation -> domain <- data`), **Firebase** as the cloud backend, and **Cubit** (`flutter_bloc`) for state management. The application is strictly Arabic-only with global Right-to-Left (`RTL`) layout directionality.
+المشروع تطبيق Flutter مهيأ للعمل مع Firebase، ويستخدم GetIt لحقن الاعتماديات. الواجهة باللغة العربية واتجاهها من اليمين إلى اليسار (RTL). يحتوي المستودع حاليًا على البنية الأساسية المشتركة؛ أما ميزات المستخدم ووحدات إدارة الحالة الخاصة بها فلم تُنفذ بعد. البنية المستهدفة للميزات موضحة في وثيقة المعمارية.
 
 ```text
 lib/
-├── main.dart
-├── wspace_app.dart
-├── firebase_options.dart
-├── core/
-│   ├── di/
-│   ├── firebase/
-│   ├── helpers/
-│   ├── routing/
-│   ├── theming/
-│   └── widgets/
-└── features/
-    └── workspaces/
-        ├── data/
-        ├── domain/
-        └── presentation/
+├── main.dart                 # نقطة بدء التطبيق
+├── wspace_app.dart           # إعداد التطبيق والاتجاه RTL
+├── firebase_options.dart     # إعدادات Firebase
+├── core/                     # الخدمات والمكونات المشتركة
+└── features/                 # تضاف هنا وحدات ميزات التطبيق
 ```
 
-## Getting Started
+## وثائق المشروع
 
-1. Clone the repository:
+- [وثيقة متطلبات الأعمال (BRD)](docs/BRD.md): أهداف العمل، والنطاق، وأصحاب المصلحة، والافتراضات والقرارات المفتوحة.
+- [وثيقة متطلبات المنتج (PRD)](docs/PRD.md): الوظائف المستهدفة والمتطلبات الوظيفية وغير الوظيفية.
+- [وثيقة المعمارية (Architecture)](docs/ARCHITECTURE.md): البنية الحالية، والاتجاه المعماري، وخدمات Firebase والقرارات التقنية المفتوحة.
+
+سيُوثّق **تدفق المستخدم (User Flow)** بعد اكتمال التطبيق، حتى يعكس التجربة الفعلية بوضوح.
+
+## بدء التشغيل
+
+1. نزّل المشروع وانتقل إلى مجلده:
+
    ```bash
    git clone <repository-url>
    cd wspace
    ```
-2. Install dependencies:
+
+2. ثبّت الاعتماديات:
+
    ```bash
    flutter pub get
    ```
-3. Ensure Firebase configuration (`lib/firebase_options.dart`, `android/app/google-services.json`, and iOS config if applicable) is in place.
-4. Run the application:
+
+3. تأكد من توفر إعدادات Firebase للمنصة التي ستشغّل التطبيق عليها.
+
+4. شغّل التطبيق:
+
    ```bash
    flutter run
    ```
