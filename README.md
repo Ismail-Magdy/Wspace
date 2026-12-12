@@ -44,7 +44,7 @@ lib/
 1. نزّل المشروع وانتقل إلى مجلده:
 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/Ismail-Magdy/Wspace
    cd wspace
    ```
 
