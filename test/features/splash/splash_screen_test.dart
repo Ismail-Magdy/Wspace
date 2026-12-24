@@ -1,0 +1,66 @@
+import "package:flutter/material.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:mocktail/mocktail.dart";
+import "package:wspace/core/di/dependency_injection.dart";
+import "package:wspace/core/firebase/app_result.dart";
+import "package:wspace/core/helpers/abstracts/use_case.dart";
+import "package:wspace/core/helpers/constants/app_constants.dart";
+import "package:wspace/core/routing/app_router.dart";
+import "package:wspace/core/routing/routes.dart";
+import "package:wspace/features/splash/domain/entities/startup_destination.dart";
+import "package:wspace/features/splash/domain/use_cases/get_startup_destination_use_case.dart";
+import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
+import "package:wspace/features/splash/presentation/screens/splash_screen.dart";
+import "package:wspace/wspace_app.dart";
+
+class MockGetStartupDestinationUseCase extends Mock
+    implements GetStartupDestinationUseCase {}
+
+void main() {
+  late MockGetStartupDestinationUseCase useCase;
+
+  setUpAll(() => registerFallbackValue(const NoParams()));
+
+  setUp(() {
+    useCase = MockGetStartupDestinationUseCase();
+    getIt.registerFactory<SplashCubit>(() => SplashCubit(useCase));
+  });
+
+  tearDown(getIt.reset);
+
+  Future<void> pumpSplash(
+    WidgetTester tester,
+    StartupDestination destination,
+  ) async {
+    when(() => useCase(any())).thenAnswer((_) async => AppSuccess(destination));
+    await tester.pumpWidget(
+      WspaceApp(appRouter: AppRouter(), initialRoute: Routes.splashScreen),
+    );
+  }
+
+  testWidgets("stays on splash until the animation finishes", (tester) async {
+    await pumpSplash(tester, StartupDestination.home);
+    await tester.pump(AppConstants.splashAnimationDuration ~/ 2);
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.byType(SplashScreen))),
+      TextDirection.rtl,
+    );
+  });
+
+  testWidgets("opens onboarding on first launch", (tester) async {
+    await pumpSplash(tester, StartupDestination.onboarding);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SplashScreen), findsNothing);
+    expect(find.text("التعريف بالتطبيق"), findsOneWidget);
+  });
+
+  testWidgets("opens home for a verified user", (tester) async {
+    await pumpSplash(tester, StartupDestination.home);
+    await tester.pumpAndSettle();
+
+    expect(find.text("الرئيسية"), findsOneWidget);
+  });
+}
