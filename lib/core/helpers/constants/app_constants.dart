@@ -8,6 +8,8 @@ abstract class AppConstants {
   static const Duration animationDuration = Duration(milliseconds: 300);
   static const Duration snackBarDuration = Duration(seconds: 3);
   static const Duration feedbackDialogDuration = Duration(milliseconds: 2500);
+  static const Duration splashAnimationDuration = Duration(milliseconds: 2800);
+  static const Duration sessionRefreshTimeout = Duration(seconds: 5);
 
   static const double defaultPadding = 16.0;
   static const double defaultRadius = 14.0;

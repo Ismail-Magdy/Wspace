@@ -8,6 +8,10 @@ import "package:shared_preferences/shared_preferences.dart";
 import "package:wspace/core/helpers/abstracts/network_info.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/session_helper.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/shared_pref_helper.dart";
+import "package:wspace/features/splash/data/repositories/splash_repository_impl.dart";
+import "package:wspace/features/splash/domain/repositories/splash_repository.dart";
+import "package:wspace/features/splash/domain/use_cases/get_startup_destination_use_case.dart";
+import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
 
 final GetIt getIt = GetIt.instance;
 
@@ -33,9 +37,20 @@ Future<void> setupDependencies() async {
     () => SharedPrefHelper(getIt<SharedPreferences>()),
   );
   getIt.registerLazySingleton<SessionHelper>(
-    () => SessionHelper(
-      getIt<FirebaseAuth>(),
-      getIt<SharedPrefHelper>(),
-    ),
+    () => SessionHelper(getIt<FirebaseAuth>(), getIt<SharedPrefHelper>()),
+  );
+
+  _setupSplash();
+}
+
+void _setupSplash() {
+  getIt.registerLazySingleton<SplashRepository>(
+    () => SplashRepositoryImpl(getIt<SessionHelper>()),
+  );
+  getIt.registerLazySingleton<GetStartupDestinationUseCase>(
+    () => GetStartupDestinationUseCase(getIt<SplashRepository>()),
+  );
+  getIt.registerFactory<SplashCubit>(
+    () => SplashCubit(getIt<GetStartupDestinationUseCase>()),
   );
 }

@@ -15,7 +15,5 @@ void main() async {
   await setupDependencies();
   await ScreenUtil.ensureScreenSize();
 
-  String initialRoute = Routes.basePlaceholderScreen;
-
-  runApp(WspaceApp(appRouter: AppRouter(), initialRoute: initialRoute));
+  runApp(WspaceApp(appRouter: AppRouter(), initialRoute: Routes.splashScreen));
 }
