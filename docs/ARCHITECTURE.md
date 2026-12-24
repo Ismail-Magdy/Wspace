@@ -1,4 +1,4 @@
-# وثيقة المعمارية (Architecture) — Wspace
+# وثيقة المعمارية (Architecture) : Wspace
 
 ## 1. ملخص
 
@@ -18,17 +18,17 @@ flowchart LR
 
 ## 3. التقنيات الموجودة
 
-| المجال | الاختيار في المستودع |
-|---|---|
-| تطبيق الواجهة | Flutter / Dart |
-| إدارة الحالة | `flutter_bloc` متاح ضمن dependencies؛ لا توجد Cubits/Blocs لميزات مستخدم بعد |
-| المصادقة والبيانات والملفات | Firebase Auth وCloud Firestore وFirebase Storage |
-| حقن الاعتماديات | GetIt |
-| تخزين محلي بسيط | SharedPreferences |
-| فحص الاتصال | internet_connection_checker_plus |
-| تصميم متجاوب | flutter_screenutil |
-| الصور وواجهات الأصول | cached_network_image وflutter_svg وLottie ضمن dependencies |
-| اللغة والتخطيط | العربية واتجاه RTL مفروضان على مستوى MaterialApp |
+| المجال                      | الاختيار في المستودع                                                         |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| تطبيق الواجهة               | Flutter / Dart                                                               |
+| إدارة الحالة                | `flutter_bloc` متاح ضمن dependencies؛ لا توجد Cubits/Blocs لميزات مستخدم بعد |
+| المصادقة والبيانات والملفات | Firebase Auth وCloud Firestore وFirebase Storage                             |
+| حقن الاعتماديات             | GetIt                                                                        |
+| تخزين محلي بسيط             | SharedPreferences                                                            |
+| فحص الاتصال                 | internet_connection_checker_plus                                             |
+| تصميم متجاوب                | flutter_screenutil                                                           |
+| الصور وواجهات الأصول        | cached_network_image وflutter_svg وLottie ضمن dependencies                   |
+| اللغة والتخطيط              | العربية واتجاه RTL مفروضان على مستوى MaterialApp                             |
 
 ## 4. البنية الموجودة فعليًا
 
@@ -122,13 +122,13 @@ lib/features/<feature>/
 
 ## 12. خريطة الأدلة والحالة
 
-| الوصف | الحالة | موضع مرجعي |
-|---|---|---|
-| تهيئة Firebase وDI وRTL وScreenUtil | موجود | `lib/main.dart`, `lib/wspace_app.dart`, `lib/core/di/dependency_injection.dart` |
-| التوجيه والمسار الابتدائي | هيكل أولي | `lib/core/routing/` و`lib/core/widgets/base_placeholder_screen.dart` |
-| خدمات مشتركة ومساعدات أخطاء | موجودة جزئيًا | `lib/core/helpers/`, `lib/core/firebase/` |
-| ميزات discovery والحجز والمفضلة | غير منفذة | لا توجد ملفات feature حاليًا |
-| مخطط Firestore وسياسات الوصول الإنتاجية | غير مكتملة | ثوابت مجموعات فقط؛ `firestore.rules` تمنع الوصول |
+| الوصف                                   | الحالة        | موضع مرجعي                                                                      |
+| --------------------------------------- | ------------- | ------------------------------------------------------------------------------- |
+| تهيئة Firebase وDI وRTL وScreenUtil     | موجود         | `lib/main.dart`, `lib/wspace_app.dart`, `lib/core/di/dependency_injection.dart` |
+| التوجيه والمسار الابتدائي               | هيكل أولي     | `lib/core/routing/` و`lib/core/widgets/base_placeholder_screen.dart`            |
+| خدمات مشتركة ومساعدات أخطاء             | موجودة جزئيًا | `lib/core/helpers/`, `lib/core/firebase/`                                       |
+| ميزات discovery والحجز والمفضلة         | غير منفذة     | لا توجد ملفات feature حاليًا                                                    |
+| مخطط Firestore وسياسات الوصول الإنتاجية | غير مكتملة    | ثوابت مجموعات فقط؛ `firestore.rules` تمنع الوصول                                |
 
 ## 13. مراجع المستودع
 
@@ -137,5 +137,3 @@ lib/features/<feature>/
 - [إعداد الاعتماديات](../pubspec.yaml)
 - [بدء التطبيق](../lib/main.dart)
 - [تكوين التطبيق والتوجيه](../lib/wspace_app.dart)
-
-
