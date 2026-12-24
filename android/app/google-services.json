@@ -12,7 +12,20 @@
           "package_name": "com.example.wspace"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "110510401246-upo7c93ud4dv38hopneao0uahkeftmo8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.wspace",
+            "certificate_hash": "636f4b33cef942549134a5f7b21b3e01e5b98d04"
+          }
+        },
+        {
+          "client_id": "110510401246-ihls68i54i4d4m5hdmnvnj8rdhand8ed.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAxFG04WtpmM2hhZlWBZrMbWhCs38GL0Pg"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "110510401246-ihls68i54i4d4m5hdmnvnj8rdhand8ed.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "110510401246-i53jurbdmt38bec1cb5tfl0rflcs0041.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.wspace"
+              }
+            }
+          ]
         }
       }
     },
@@ -31,7 +56,12 @@
           "package_name": "com.example.wspace_admins"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "110510401246-ihls68i54i4d4m5hdmnvnj8rdhand8ed.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAxFG04WtpmM2hhZlWBZrMbWhCs38GL0Pg"
@@ -39,7 +69,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "110510401246-ihls68i54i4d4m5hdmnvnj8rdhand8ed.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "110510401246-i53jurbdmt38bec1cb5tfl0rflcs0041.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.wspace"
+              }
+            }
+          ]
         }
       }
     }
