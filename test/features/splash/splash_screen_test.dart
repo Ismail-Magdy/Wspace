@@ -52,6 +52,7 @@ void main() {
         appRouter: AppRouter(),
         initialRoute: Routes.splashScreen,
         showConnectivityOverlay: false,
+        trackFavorites: false,
       ),
     );
   }

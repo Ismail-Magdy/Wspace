@@ -7,36 +7,27 @@ import "package:wspace/core/routing/routes.dart";
 import "package:wspace/core/theming/app_colors.dart";
 import "package:wspace/core/theming/app_fonts.dart";
 import "package:wspace/core/theming/font_weight_helper.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
+import "package:wspace/core/widgets/favorite_button_scope.dart";
 import "package:wspace/core/widgets/network_photo.dart";
 
-/// Shared By The Home List And The Search Results.
-class WorkspaceCard extends StatefulWidget {
+/// Shared By The Home List, The Search Results And The Favorites Tab. The
+/// Heart Comes From [FavoriteButtonScope], So It Stays In Sync Everywhere.
+class WorkspaceCard extends StatelessWidget {
   const WorkspaceCard({super.key, required this.workspace});
 
   final Workspace workspace;
 
-  @override
-  State<WorkspaceCard> createState() => _WorkspaceCardState();
-}
-
-class _WorkspaceCardState extends State<WorkspaceCard> {
-  // Local Only Until The Favorites Feature Stores It
-  bool _isFavorite = false;
-
   static const double _shadowAlpha = 0.06;
   static const double _badgeAlpha = 0.92;
 
-  void _openDetails() {
-    context.pushNamed(
-      Routes.workspaceDetailsScreen,
-      arguments: widget.workspace.id,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final workspace = widget.workspace;
+    void openDetails() => context.pushNamed(
+      Routes.workspaceDetailsScreen,
+      arguments: workspace.id,
+    );
+    final favoriteButton = FavoriteButtonScope.buttonFor(context, workspace.id);
     final radius = BorderRadius.circular(16.r);
 
     return Material(
@@ -46,7 +37,7 @@ class _WorkspaceCardState extends State<WorkspaceCard> {
       elevation: 6,
       child: InkWell(
         borderRadius: radius,
-        onTap: _openDetails,
+        onTap: openDetails,
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -66,14 +57,12 @@ class _WorkspaceCardState extends State<WorkspaceCard> {
                       start: 10.w,
                       child: _RatingBadge(rating: workspace.rating),
                     ),
-                    PositionedDirectional(
-                      top: 10.h,
-                      end: 10.w,
-                      child: _FavoriteButton(
-                        isFavorite: _isFavorite,
-                        onTap: () => setState(() => _isFavorite = !_isFavorite),
+                    if (favoriteButton != null)
+                      PositionedDirectional(
+                        top: 10.h,
+                        end: 10.w,
+                        child: favoriteButton,
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -114,7 +103,7 @@ class _WorkspaceCardState extends State<WorkspaceCard> {
                       Expanded(
                         child: _PriceText(price: workspace.minHourlyPrice),
                       ),
-                      _DetailsLink(onTap: _openDetails),
+                      _DetailsLink(onTap: openDetails),
                     ],
                   ),
                 ],
@@ -144,9 +133,7 @@ class _RatingBadge extends StatelessWidget {
     return Container(
       padding: .symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(
-          alpha: _WorkspaceCardState._badgeAlpha,
-        ),
+        color: AppColors.white.withValues(alpha: WorkspaceCard._badgeAlpha),
         borderRadius: .circular(20.r),
       ),
       child: Row(
@@ -163,39 +150,6 @@ class _RatingBadge extends StatelessWidget {
             style: AppFonts.bodySmall.copyWith(color: AppColors.black),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FavoriteButton extends StatelessWidget {
-  const _FavoriteButton({required this.isFavorite, required this.onTap});
-
-  final bool isFavorite;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      toggled: isFavorite,
-      label: "المفضلة",
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: .all(6.r),
-          decoration: BoxDecoration(
-            shape: .circle,
-            color: AppColors.white.withValues(
-              alpha: _WorkspaceCardState._badgeAlpha,
-            ),
-          ),
-          child: Icon(
-            isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            size: 20.sp,
-            color: isFavorite ? AppColors.errorRed : AppColors.darkGrey,
-          ),
-        ),
       ),
     );
   }

@@ -11,7 +11,7 @@ import "package:wspace/core/helpers/constants/storage_keys.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/shared_pref_helper.dart";
 import "package:wspace/features/home/data/data_sources/home_remote_data_source.dart";
 import "package:wspace/features/home/data/models/promo_banner_model.dart";
-import "package:wspace/features/home/data/models/workspace_model.dart";
+import "package:wspace/core/firebase/workspace_model.dart";
 import "package:wspace/features/home/data/repositories/home_preferences_repository_impl.dart";
 import "package:wspace/features/home/data/repositories/home_repository_impl.dart";
 

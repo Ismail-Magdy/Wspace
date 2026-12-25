@@ -22,6 +22,8 @@ import "package:wspace/features/bookings/presentation/screens/booking_done_scree
 import "package:wspace/features/bookings/presentation/screens/booking_review_screen.dart";
 import "package:wspace/features/bookings/presentation/screens/booking_schedule_screen.dart";
 import "package:wspace/features/bookings/presentation/screens/my_bookings_screen.dart";
+import "package:wspace/features/favorites/presentation/cubit/favorite_workspaces_cubit.dart";
+import "package:wspace/features/favorites/presentation/screens/favorites_screen.dart";
 import "package:wspace/features/home/presentation/cubit/home_cubit.dart";
 import "package:wspace/features/home/presentation/cubit/search_cubit.dart";
 import "package:wspace/features/home/presentation/screens/home_screen.dart";
@@ -105,6 +107,10 @@ class AppRouter {
             bookingsTab: BlocProvider<MyBookingsCubit>(
               create: (_) => getIt<MyBookingsCubit>()..start(),
               child: const MyBookingsScreen(),
+            ),
+            favoritesTab: BlocProvider<FavoriteWorkspacesCubit>(
+              create: (_) => getIt<FavoriteWorkspacesCubit>(),
+              child: const FavoritesScreen(),
             ),
           ),
         );

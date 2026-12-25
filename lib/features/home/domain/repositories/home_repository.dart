@@ -1,7 +1,7 @@
 import "package:wspace/core/firebase/app_result.dart";
 import "package:wspace/features/home/domain/entities/home_profile.dart";
 import "package:wspace/features/home/domain/entities/promo_banner.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 
 abstract class HomeRepository {
   /// Active Workspaces Of [governorate]. Served From Memory After The First

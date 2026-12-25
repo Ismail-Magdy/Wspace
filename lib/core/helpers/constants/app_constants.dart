@@ -51,6 +51,12 @@ abstract class AppConstants {
   static const int bookingCodeAttempts = 3;
   static const int myBookingsLimit = 50;
   static const int roomsQueryLimit = 50;
+
+  // Favorites
+  static const int favoritesLimit = 100;
+
+  /// Most Values Firestore Accepts In One whereIn Filter.
+  static const int whereInLimit = 30;
   static const Duration backOnlineDisplayDuration = Duration(
     milliseconds: 1800,
   );

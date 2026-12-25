@@ -12,7 +12,7 @@ import "package:wspace/core/widgets/error_screen.dart";
 import "package:wspace/core/widgets/offline_mode_widget.dart";
 import "package:wspace/features/home/domain/entities/home_profile.dart";
 import "package:wspace/features/home/domain/entities/promo_banner.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 import "package:wspace/features/home/domain/entities/workspace_category.dart";
 import "package:wspace/features/home/presentation/cubit/home_cubit.dart";
 import "package:wspace/features/home/presentation/cubit/home_state.dart";
@@ -24,7 +24,7 @@ import "package:wspace/features/home/presentation/widgets/home_skeleton_data.dar
 import "package:wspace/features/home/presentation/widgets/points_card.dart";
 import "package:wspace/features/home/presentation/widgets/promo_banner_carousel.dart";
 import "package:wspace/features/home/presentation/widgets/section_title.dart";
-import "package:wspace/features/home/presentation/widgets/workspace_card.dart";
+import "package:wspace/core/widgets/workspace_card.dart";
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

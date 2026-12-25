@@ -13,12 +13,14 @@ class RootScreen extends StatefulWidget {
     super.key,
     required this.homeTab,
     required this.bookingsTab,
+    required this.favoritesTab,
     this.initialTab = RootTab.home,
   });
 
   /// Built By The Router, So The Root Feature Never Imports Other Features.
   final Widget homeTab;
   final Widget bookingsTab;
+  final Widget favoritesTab;
   final RootTab initialTab;
 
   @override
@@ -90,8 +92,8 @@ class _RootScreenState extends State<RootScreen> {
           children: [
             _lazy(RootTab.home, widget.homeTab),
             _lazy(RootTab.bookings, widget.bookingsTab),
-            // Placeholders Until The Favorites And Profile Features
-            const BasePlaceholderScreen(title: "المفضلة"),
+            _lazy(RootTab.favorites, widget.favoritesTab),
+            // Placeholder Until The Profile Feature
             const BasePlaceholderScreen(title: "حسابي"),
           ],
         ),

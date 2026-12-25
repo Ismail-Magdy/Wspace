@@ -80,7 +80,7 @@ class _DetailsContent extends StatelessWidget {
           SliverToBoxAdapter(
             child: PhotoHeader(
               imageUrl: workspace.coverImageUrl,
-              showFavorite: true,
+              favoriteWorkspaceId: workspace.id,
             ),
           ),
           SliverPadding(

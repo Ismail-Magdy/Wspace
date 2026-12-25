@@ -1,5 +1,6 @@
 // Checks firestore.rules Against The Firestore Emulator: Double Booking,
-// Seat Limits, Price Tampering, Skipped Locks, Reschedule, Cancel, Privacy.
+// Seat Limits, Price Tampering, Skipped Locks, Reschedule, Cancel, Privacy,
+// Favorites.
 // Run From This Folder: npm install && npm test (Needs Java 21+).
 import { readFileSync } from "node:fs";
 import {
@@ -9,7 +10,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   doc, setDoc, getDoc, writeBatch, collection, query, where, orderBy, limit,
-  getDocs, serverTimestamp, Timestamp, arrayUnion,
+  getDocs, serverTimestamp, Timestamp, arrayUnion, deleteDoc,
 } from "firebase/firestore";
 
 const env = await initializeTestEnvironment({
@@ -144,6 +145,15 @@ await check("cannot remove someone else's hold", writeBatch(carol).update(doc(ca
 
 await check("promo single-result query ok", getDocs(query(collection(carol, "promo_codes"), where("code", "==", "SAVE10"), limit(1))), true);
 await check("promo bulk query denied", getDocs(query(collection(carol, "promo_codes"), limit(10))), false);
+
+// Favorites
+await check("alice adds a favorite", setDoc(doc(alice, "users/alice/favorites/w1"), { workspaceId: "w1", createdAt: serverTimestamp() }), true);
+await check("alice lists her favorites", getDocs(query(collection(alice, "users/alice/favorites"), orderBy("createdAt", "desc"), limit(100))), true);
+await check("favorite id must match its workspace", setDoc(doc(alice, "users/alice/favorites/w2"), { workspaceId: "w1", createdAt: serverTimestamp() }), false);
+await check("favorite extra fields denied", setDoc(doc(alice, "users/alice/favorites/w3"), { workspaceId: "w3", createdAt: serverTimestamp(), note: "x" }), false);
+await check("bob cannot read alice favorites", getDocs(query(collection(bob, "users/alice/favorites"), limit(100))), false);
+await check("bob cannot add to alice favorites", setDoc(doc(bob, "users/alice/favorites/w4"), { workspaceId: "w4", createdAt: serverTimestamp() }), false);
+await check("alice removes a favorite", deleteDoc(doc(alice, "users/alice/favorites/w1")), true);
 
 await env.cleanup();
 console.log(failures === 0 ? "ALL PASSED" : `${failures} FAILED`);

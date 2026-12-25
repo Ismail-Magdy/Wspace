@@ -3,7 +3,7 @@ import "package:wspace/core/firebase/firebase_error_handler.dart";
 import "package:wspace/features/home/data/data_sources/home_remote_data_source.dart";
 import "package:wspace/features/home/domain/entities/home_profile.dart";
 import "package:wspace/features/home/domain/entities/promo_banner.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 import "package:wspace/features/home/domain/repositories/home_repository.dart";
 
 /// Holds Workspaces Per Governorate And The Banners In Memory, So Switching

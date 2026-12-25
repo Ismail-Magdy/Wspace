@@ -43,6 +43,17 @@ import "package:wspace/features/connectivity/data/repositories/connectivity_repo
 import "package:wspace/features/connectivity/domain/repositories/connectivity_repository.dart";
 import "package:wspace/features/connectivity/domain/use_cases/watch_connection_use_case.dart";
 import "package:wspace/features/connectivity/presentation/cubit/connectivity_cubit.dart";
+import "package:wspace/features/favorites/data/data_sources/favorites_local_data_source.dart";
+import "package:wspace/features/favorites/data/data_sources/favorites_remote_data_source.dart";
+import "package:wspace/features/favorites/data/repositories/favorites_repository_impl.dart";
+import "package:wspace/features/favorites/domain/repositories/favorites_repository.dart";
+import "package:wspace/features/favorites/domain/use_cases/clear_saved_favorites_use_case.dart";
+import "package:wspace/features/favorites/domain/use_cases/get_favorite_workspaces_use_case.dart";
+import "package:wspace/features/favorites/domain/use_cases/set_favorite_use_case.dart";
+import "package:wspace/features/favorites/domain/use_cases/watch_favorites_use_case.dart";
+import "package:wspace/features/favorites/domain/use_cases/watch_signed_in_user_use_case.dart";
+import "package:wspace/features/favorites/presentation/cubit/favorite_workspaces_cubit.dart";
+import "package:wspace/features/favorites/presentation/cubit/favorites_cubit.dart";
 import "package:wspace/features/home/data/data_sources/home_remote_data_source.dart";
 import "package:wspace/features/home/data/repositories/home_preferences_repository_impl.dart";
 import "package:wspace/features/home/data/repositories/home_repository_impl.dart";
@@ -108,6 +119,7 @@ Future<void> setupDependencies() async {
   _setupConnectivity();
   _setupWorkspaceDetails();
   _setupBookings();
+  _setupFavorites();
 }
 
 void _setupAuth() {
@@ -350,5 +362,52 @@ void _setupBookings() {
       getIt<CreateBookingUseCase>(),
       draft,
     ),
+  );
+}
+
+void _setupFavorites() {
+  getIt.registerLazySingleton<FavoritesRemoteDataSource>(
+    () => FavoritesRemoteDataSourceImpl(
+      getIt<FirebaseFirestore>(),
+      getIt<FirebaseAuth>(),
+    ),
+  );
+  getIt.registerLazySingleton<FavoritesLocalDataSource>(
+    () => FavoritesLocalDataSourceImpl(getIt<SharedPrefHelper>()),
+  );
+  getIt.registerLazySingleton<FavoritesRepository>(
+    () => FavoritesRepositoryImpl(
+      getIt<FavoritesRemoteDataSource>(),
+      getIt<FavoritesLocalDataSource>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<WatchSignedInUserUseCase>(
+    () => WatchSignedInUserUseCase(getIt<FavoritesRepository>()),
+  );
+  getIt.registerLazySingleton<WatchFavoritesUseCase>(
+    () => WatchFavoritesUseCase(getIt<FavoritesRepository>()),
+  );
+  getIt.registerLazySingleton<SetFavoriteUseCase>(
+    () => SetFavoriteUseCase(getIt<FavoritesRepository>()),
+  );
+  getIt.registerLazySingleton<ClearSavedFavoritesUseCase>(
+    () => ClearSavedFavoritesUseCase(getIt<FavoritesRepository>()),
+  );
+  getIt.registerLazySingleton<GetFavoriteWorkspacesUseCase>(
+    () => GetFavoriteWorkspacesUseCase(getIt<FavoritesRepository>()),
+  );
+
+  // Created Once Above The Navigator; Every Heart Reads The Same Instance
+  getIt.registerFactory<FavoritesCubit>(
+    () => FavoritesCubit(
+      getIt<WatchSignedInUserUseCase>(),
+      getIt<WatchFavoritesUseCase>(),
+      getIt<SetFavoriteUseCase>(),
+      getIt<ClearSavedFavoritesUseCase>(),
+    ),
+  );
+  getIt.registerFactory<FavoriteWorkspacesCubit>(
+    () => FavoriteWorkspacesCubit(getIt<GetFavoriteWorkspacesUseCase>()),
   );
 }

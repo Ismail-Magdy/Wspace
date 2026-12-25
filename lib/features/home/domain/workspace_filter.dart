@@ -1,5 +1,5 @@
 import "package:wspace/features/home/domain/entities/suggested_city.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 import "package:wspace/features/home/domain/entities/workspace_category.dart";
 
 /// Search, Category, And City Filters Over The Cached Workspaces Of One

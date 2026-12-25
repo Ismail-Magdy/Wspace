@@ -32,6 +32,7 @@ void main() {
         appRouter: AppRouter(),
         initialRoute: Routes.onBoardingScreen,
         showConnectivityOverlay: false,
+        trackFavorites: false,
       ),
     );
     await tester.pumpAndSettle();
