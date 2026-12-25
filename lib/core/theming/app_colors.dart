@@ -16,4 +16,13 @@ abstract class AppColors {
   static const Color successGreen = Color(0xFF16A34A);
   static const Color errorRed = Color(0xFFDC2626);
   static const Color warningOrange = Color(0xFFD97706);
+
+  static const Color inactiveIndicator = Color(0xFFC4B5FD);
+
+  /// Purple On The Left Fading To Cyan On The Right, As In The Design.
+  static const LinearGradient primaryGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [primaryColor, accentColor],
+  );
 }

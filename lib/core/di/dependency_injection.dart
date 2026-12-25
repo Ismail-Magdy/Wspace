@@ -8,6 +8,10 @@ import "package:shared_preferences/shared_preferences.dart";
 import "package:wspace/core/helpers/abstracts/network_info.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/session_helper.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/shared_pref_helper.dart";
+import "package:wspace/features/onboarding/data/repositories/onboarding_repository_impl.dart";
+import "package:wspace/features/onboarding/domain/repositories/onboarding_repository.dart";
+import "package:wspace/features/onboarding/domain/use_cases/complete_onboarding_use_case.dart";
+import "package:wspace/features/onboarding/presentation/cubit/onboarding_cubit.dart";
 import "package:wspace/features/splash/data/repositories/splash_repository_impl.dart";
 import "package:wspace/features/splash/domain/repositories/splash_repository.dart";
 import "package:wspace/features/splash/domain/use_cases/get_startup_destination_use_case.dart";
@@ -41,6 +45,19 @@ Future<void> setupDependencies() async {
   );
 
   _setupSplash();
+  _setupOnboarding();
+}
+
+void _setupOnboarding() {
+  getIt.registerLazySingleton<OnboardingRepository>(
+    () => OnboardingRepositoryImpl(getIt<SessionHelper>()),
+  );
+  getIt.registerLazySingleton<CompleteOnboardingUseCase>(
+    () => CompleteOnboardingUseCase(getIt<OnboardingRepository>()),
+  );
+  getIt.registerFactory<OnboardingCubit>(
+    () => OnboardingCubit(getIt<CompleteOnboardingUseCase>()),
+  );
 }
 
 void _setupSplash() {

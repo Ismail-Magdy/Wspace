@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
-import "package:flutter_svg/flutter_svg.dart";
 import "package:wspace/core/helpers/constants/app_assets.dart";
 import "package:wspace/core/helpers/spacing/spacing.dart";
 import "package:wspace/core/theming/app_colors.dart";
@@ -39,10 +38,10 @@ class SplashBrand extends StatelessWidget {
   static const Offset _revealStartOffset = Offset(0, 0.3);
   static const double _logoWidth = 120;
 
-  // logo-word.svg Is 129x116: The Icon Fills The Top 79 And The Word The Rest
-  static const double _logoAspectRatio = 129 / 116;
-  static const double _iconHeightFactor = 79 / 116;
-  static const double _wordmarkHeightFactor = 37 / 116;
+  // The Logo Image Is 306x276: The Icon Fills The Top 188 And The Word The Rest
+  static const double _logoAspectRatio = 306 / 276;
+  static const double _iconHeightFactor = 188 / 276;
+  static const double _wordmarkHeightFactor = 88 / 276;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +97,7 @@ class SplashBrand extends StatelessWidget {
         child: SizedBox(
           width: _logoWidth.w,
           height: _logoWidth.w / _logoAspectRatio,
-          child: SvgPicture.asset(AppAssets.splashLogoWithWord),
+          child: Image.asset(AppAssets.logoWithWord),
         ),
       ),
     );
