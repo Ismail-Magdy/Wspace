@@ -13,11 +13,15 @@ import "package:wspace/features/auth/presentation/screens/login_screen.dart";
 import "package:wspace/features/auth/presentation/screens/sign_up_screen.dart";
 import "package:wspace/features/bookings/domain/entities/booking.dart";
 import "package:wspace/features/bookings/domain/entities/booking_draft.dart";
+import "package:wspace/features/bookings/presentation/cubit/booking_details_cubit.dart";
 import "package:wspace/features/bookings/presentation/cubit/booking_review_cubit.dart";
 import "package:wspace/features/bookings/presentation/cubit/booking_schedule_cubit.dart";
+import "package:wspace/features/bookings/presentation/cubit/my_bookings_cubit.dart";
+import "package:wspace/features/bookings/presentation/screens/booking_details_screen.dart";
 import "package:wspace/features/bookings/presentation/screens/booking_done_screen.dart";
 import "package:wspace/features/bookings/presentation/screens/booking_review_screen.dart";
 import "package:wspace/features/bookings/presentation/screens/booking_schedule_screen.dart";
+import "package:wspace/features/bookings/presentation/screens/my_bookings_screen.dart";
 import "package:wspace/features/home/presentation/cubit/home_cubit.dart";
 import "package:wspace/features/home/presentation/cubit/search_cubit.dart";
 import "package:wspace/features/home/presentation/screens/home_screen.dart";
@@ -98,6 +102,10 @@ class AppRouter {
               create: (_) => getIt<HomeCubit>()..load(),
               child: const HomeScreen(),
             ),
+            bookingsTab: BlocProvider<MyBookingsCubit>(
+              create: (_) => getIt<MyBookingsCubit>()..start(),
+              child: const MyBookingsScreen(),
+            ),
           ),
         );
 
@@ -176,6 +184,19 @@ class AppRouter {
           ),
           _ => _unknown(settings),
         };
+
+      case Routes.bookingDetailsScreen:
+        final code = _stringArgument(settings);
+        if (code == null || code.isEmpty) {
+          return _unknown(settings);
+        }
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => BlocProvider<BookingDetailsCubit>(
+            create: (_) => getIt<BookingDetailsCubit>()..watch(code),
+            child: BookingDetailsScreen(code: code),
+          ),
+        );
 
       default:
         return _unknown(settings);

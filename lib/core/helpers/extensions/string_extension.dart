@@ -6,9 +6,8 @@ extension StringExtension on String? {
   /// Minutes Since Midnight For A Clock Text Like "09:30 PM", As The Admin
   /// App Stores Working Hours. Null When The Text Is Not A Valid Time.
   int? get minutesOfDay {
-    final match = RegExp(
-      r"^\s*(\d{1,2}):(\d{2})\s*([AaPp][Mm])\s*$",
-    ).firstMatch(this ?? "");
+    final match = RegExp(r"^\s*(\d{1,2}):(\d{2})\s*([AaPp][Mm])\s*$")
+        .firstMatch(this ?? "");
     if (match == null) {
       return null;
     }

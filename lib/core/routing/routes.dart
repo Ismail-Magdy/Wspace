@@ -14,4 +14,5 @@ abstract class Routes {
   static const String bookingScheduleScreen = "bookingScheduleScreen";
   static const String bookingReviewScreen = "bookingReviewScreen";
   static const String bookingDoneScreen = "bookingDoneScreen";
+  static const String bookingDetailsScreen = "bookingDetailsScreen";
 }

@@ -1,13 +1,10 @@
 import "package:cached_network_image/cached_network_image.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
-import "package:flutter_svg/flutter_svg.dart";
-import "package:wspace/core/helpers/constants/app_assets.dart";
-import "package:wspace/core/helpers/extensions/navigation_extension.dart";
 import "package:wspace/core/helpers/spacing/spacing.dart";
-import "package:wspace/core/routing/routes.dart";
 import "package:wspace/core/theming/app_colors.dart";
 import "package:wspace/core/theming/app_fonts.dart";
+import "package:wspace/core/widgets/notification_bell_button.dart";
 import "package:wspace/features/home/domain/entities/home_profile.dart";
 
 /// Avatar And Greeting On The Right, The Governorate Picker Under The
@@ -58,9 +55,7 @@ class HomeHeader extends StatelessWidget {
             ),
           ),
           horizontalSpace(12),
-          _NotificationButton(
-            onTap: () => context.pushNamed(Routes.notificationsScreen),
-          ),
+          const NotificationBellButton(),
         ],
       ),
     );
@@ -138,36 +133,6 @@ class _GovernorateButton extends StatelessWidget {
               color: AppColors.darkGrey,
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NotificationButton extends StatelessWidget {
-  const _NotificationButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: "الإشعارات",
-      child: Material(
-        color: AppColors.white,
-        shape: CircleBorder(side: BorderSide(color: AppColors.lightGrey)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: .all(10.r),
-            child: SvgPicture.asset(
-              AppAssets.notificationIcon,
-              width: 22.w,
-              height: 22.w,
-            ),
-          ),
         ),
       ),
     );
