@@ -17,6 +17,9 @@ abstract class AppColors {
   static const Color errorRed = Color(0xFFDC2626);
   static const Color warningOrange = Color(0xFFD97706);
 
+  static const Color navy = Color(0xFF0F1235);
+  static const Color highlightYellow = Color(0xFFFFC857);
+
   static const Color inactiveIndicator = Color(0xFFC4B5FD);
 
   /// Purple On The Left Fading To Cyan On The Right, As In The Design.

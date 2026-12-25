@@ -1,6 +1,7 @@
 import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:wspace/core/helpers/spacing/spacing.dart";
 import "package:wspace/core/theming/app_colors.dart";
 
 class CustomButton extends StatelessWidget {
@@ -15,6 +16,7 @@ class CustomButton extends StatelessWidget {
     this.borderColor,
     this.textColor,
     this.borderRadius,
+    this.icon,
     this.isLoading = false,
   });
 
@@ -35,6 +37,9 @@ class CustomButton extends StatelessWidget {
   final Color? borderColor;
   final Color? textColor;
   final double? borderRadius;
+
+  /// Shown Before The Text, Such As A Brand Logo.
+  final Widget? icon;
 
   /// Shows a small indicator and disables the button while true.
   final bool isLoading;
@@ -70,13 +75,22 @@ class CustomButton extends StatelessWidget {
       ),
       child: isLoading
           ? CupertinoActivityIndicator(color: foregroundColor)
-          : Text(
-              text,
-              style: TextStyle(
-                color: foregroundColor,
-                fontSize: 16.sp,
-                fontWeight: .bold,
-              ),
+          : Row(
+              mainAxisSize: .min,
+              children: [
+                if (icon != null) ...[icon!, horizontalSpace(8)],
+                Flexible(
+                  child: Text(
+                    text,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      color: foregroundColor,
+                      fontSize: 16.sp,
+                      fontWeight: .bold,
+                    ),
+                  ),
+                ),
+              ],
             ),
     );
 
