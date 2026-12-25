@@ -2,6 +2,44 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isOptionalString(value, maxLength) {
+      return value == null || (value is string && value.size() <= maxLength);
+    }
+
+    // Each user reads and edits only their own profile. Points and identity
+    // fields are never changed by the client.
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'name', 'email', 'phone', 'photoUrl', 'points', 'createdAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && isOptionalString(request.resource.data.phone, 20)
+        && isOptionalString(request.resource.data.photoUrl, 2048)
+        && request.resource.data.points == 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['uid', 'email', 'points', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && isOptionalString(request.resource.data.phone, 20)
+        && isOptionalString(request.resource.data.photoUrl, 2048);
+
+      allow delete: if false;
+    }
+
+    // Everything else stays closed until its feature opens it
     match /{document=**} {
       allow read, write: if false;
     }

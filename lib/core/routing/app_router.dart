@@ -4,7 +4,13 @@ import "package:wspace/core/di/dependency_injection.dart";
 import "package:wspace/core/routing/routes.dart";
 import "package:wspace/core/widgets/base_placeholder_screen.dart";
 import "package:wspace/core/widgets/unknown_route_screen.dart";
+import "package:wspace/features/auth/presentation/cubit/forgot_password_cubit.dart";
+import "package:wspace/features/auth/presentation/cubit/sign_in_cubit.dart";
+import "package:wspace/features/auth/presentation/cubit/sign_up_cubit.dart";
 import "package:wspace/features/auth/presentation/screens/auth_entry_screen.dart";
+import "package:wspace/features/auth/presentation/screens/forgot_password_screen.dart";
+import "package:wspace/features/auth/presentation/screens/login_screen.dart";
+import "package:wspace/features/auth/presentation/screens/sign_up_screen.dart";
 import "package:wspace/features/onboarding/presentation/cubit/onboarding_cubit.dart";
 import "package:wspace/features/onboarding/presentation/screens/onboarding_screen.dart";
 import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
@@ -32,17 +38,33 @@ class AppRouter {
       case Routes.authEntryScreen:
         return MaterialPageRoute(builder: (_) => const AuthEntryScreen());
 
-      // Placeholders Until The Auth And Home Features Are Built
       case Routes.signUpScreen:
         return MaterialPageRoute(
-          builder: (_) => const BasePlaceholderScreen(title: "إنشاء حساب جديد"),
+          builder: (_) => BlocProvider<SignUpCubit>(
+            create: (_) => getIt<SignUpCubit>(),
+            child: const SignUpScreen(),
+          ),
         );
 
       case Routes.loginScreen:
         return MaterialPageRoute(
-          builder: (_) => const BasePlaceholderScreen(title: "تسجيل الدخول"),
+          builder: (_) => BlocProvider<SignInCubit>(
+            create: (_) => getIt<SignInCubit>(),
+            child: LoginScreen(initialEmail: _stringArgument(settings)),
+          ),
         );
 
+      case Routes.forgotPasswordScreen:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider<ForgotPasswordCubit>(
+            create: (_) => getIt<ForgotPasswordCubit>(),
+            child: ForgotPasswordScreen(
+              initialEmail: _stringArgument(settings),
+            ),
+          ),
+        );
+
+      // Placeholder Until The Home Feature Is Built
       case Routes.homeScreen:
         return MaterialPageRoute(
           builder: (_) => const BasePlaceholderScreen(title: "الرئيسية"),
@@ -51,5 +73,10 @@ class AppRouter {
       default:
         return MaterialPageRoute(builder: (_) => const UnknownRouteScreen());
     }
+  }
+
+  String? _stringArgument(RouteSettings settings) {
+    final argument = settings.arguments;
+    return argument is String ? argument : null;
   }
 }

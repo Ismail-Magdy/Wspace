@@ -10,6 +10,10 @@ abstract class AppConstants {
   static const Duration feedbackDialogDuration = Duration(milliseconds: 2500);
   static const Duration splashAnimationDuration = Duration(milliseconds: 2800);
   static const Duration sessionRefreshTimeout = Duration(seconds: 5);
+  static const Duration verificationResendCooldown = Duration(seconds: 60);
+
+  static const int minPasswordLength = 8;
+  static const int phoneNumberLength = 11;
 
   static const double defaultPadding = 16.0;
   static const double defaultRadius = 14.0;

@@ -32,6 +32,7 @@ dependencies:
   url_launcher: ^6.3.3
   share_plus: ^12.0.2
   flutter_native_splash: ^2.4.8
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +42,8 @@ dev_dependencies:
   mocktail: ^1.0.5
   bloc_test: ^10.0.1
   flutter_launcher_icons: ^0.14.4
+  fake_cloud_firestore: ^4.5.0
+  firebase_auth_mocks: ^0.16.0
 
 flutter:
   uses-material-design: true
@@ -48,9 +51,11 @@ flutter:
   assets:
     - assets/images/
     - assets/images/logo/
+    - assets/images/auth/
     - assets/images/splash/
     - assets/images/on_boarding/
     - assets/icons/
+    - assets/svgs/auth/
     - assets/lotties/
 
   fonts:

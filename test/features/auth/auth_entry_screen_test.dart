@@ -1,10 +1,37 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:mocktail/mocktail.dart";
+import "package:wspace/core/di/dependency_injection.dart";
 import "package:wspace/core/routing/app_router.dart";
 import "package:wspace/core/routing/routes.dart";
+import "package:wspace/features/auth/domain/use_cases/sign_in_with_email_use_case.dart";
+import "package:wspace/features/auth/domain/use_cases/sign_in_with_google_use_case.dart";
+import "package:wspace/features/auth/domain/use_cases/sign_up_with_email_use_case.dart";
+import "package:wspace/features/auth/presentation/cubit/sign_in_cubit.dart";
+import "package:wspace/features/auth/presentation/cubit/sign_up_cubit.dart";
+import "package:wspace/features/auth/presentation/screens/login_screen.dart";
+import "package:wspace/features/auth/presentation/screens/sign_up_screen.dart";
 import "package:wspace/wspace_app.dart";
 
+class MockSignInWithEmail extends Mock implements SignInWithEmailUseCase {}
+
+class MockSignUpWithEmail extends Mock implements SignUpWithEmailUseCase {}
+
+class MockSignInWithGoogle extends Mock implements SignInWithGoogleUseCase {}
+
 void main() {
+  setUp(() {
+    getIt
+      ..registerFactory<SignInCubit>(
+        () => SignInCubit(MockSignInWithEmail(), MockSignInWithGoogle()),
+      )
+      ..registerFactory<SignUpCubit>(
+        () => SignUpCubit(MockSignUpWithEmail(), MockSignInWithGoogle()),
+      );
+  });
+
+  tearDown(getIt.reset);
+
   Future<void> pumpAuthEntry(WidgetTester tester) async {
     tester.view
       ..physicalSize = const Size(1080, 2340)
@@ -23,8 +50,7 @@ void main() {
     await tester.tap(find.text("إنشاء حساب جديد"));
     await tester.pumpAndSettle();
 
-    expect(find.text("إنشاء حساب جديد"), findsOneWidget);
-    expect(find.text("أهلا بيك في Wspace"), findsNothing);
+    expect(find.byType(SignUpScreen), findsOneWidget);
   });
 
   testWidgets("sign in opens login", (tester) async {
@@ -33,6 +59,6 @@ void main() {
     await tester.tap(find.text("تسجيل دخول"));
     await tester.pumpAndSettle();
 
-    expect(find.text("تسجيل الدخول"), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }

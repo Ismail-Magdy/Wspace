@@ -21,4 +21,12 @@ abstract class FirebaseConstants {
   static const String fieldUpdatedAt = "updatedAt";
   static const String fieldUserId = "userId";
   static const String fieldIsActive = "isActive";
+
+  // User Document Fields
+  static const String fieldUid = "uid";
+  static const String fieldName = "name";
+  static const String fieldEmail = "email";
+  static const String fieldPhone = "phone";
+  static const String fieldPhotoUrl = "photoUrl";
+  static const String fieldPoints = "points";
 }

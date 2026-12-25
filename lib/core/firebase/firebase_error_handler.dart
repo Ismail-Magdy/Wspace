@@ -2,9 +2,13 @@ import "dart:async";
 import "dart:io";
 
 import "package:firebase_auth/firebase_auth.dart";
+import "package:google_sign_in/google_sign_in.dart";
 import "package:wspace/core/firebase/failure.dart";
 
 abstract class FirebaseErrorHandler {
+  /// The User Closed The Google Picker. Not An Error To Show.
+  static const String signInCanceledCode = "sign-in-canceled";
+
   static Failure handle(Object error) {
     if (error is Failure) {
       return error;
@@ -16,6 +20,10 @@ abstract class FirebaseErrorHandler {
 
     if (error is FirebaseException) {
       return _handleFirebaseException(error);
+    }
+
+    if (error is GoogleSignInException) {
+      return _handleGoogleSignInException(error);
     }
 
     if (error is SocketException) {
@@ -74,6 +82,18 @@ abstract class FirebaseErrorHandler {
         "لا يوجد اتصال بالإنترنت، يرجى التحقق من الشبكة",
         code: error.code,
       ),
+      "account-exists-with-different-credential" => AuthFailure(
+        "هذا البريد مسجل بطريقة دخول أخرى، جرّب تسجيل الدخول بالبريد وكلمة السر",
+        code: error.code,
+      ),
+      "missing-email" => AuthFailure(
+        "برجاء إدخال البريد الإلكتروني",
+        code: error.code,
+      ),
+      "user-token-expired" || "no-current-user" => AuthFailure(
+        "انتهت جلسة تسجيل الدخول، يرجى تسجيل الدخول مرة أخرى",
+        code: error.code,
+      ),
       "operation-not-allowed" => AuthFailure(
         "طريقة تسجيل الدخول هذه غير مفعلة حالياً",
         code: error.code,
@@ -118,6 +138,23 @@ abstract class FirebaseErrorHandler {
       _ => UnknownFailure(
         "حدث خطأ في الخادم، يرجى المحاولة لاحقاً",
         code: error.code,
+      ),
+    };
+  }
+
+  static Failure _handleGoogleSignInException(GoogleSignInException error) {
+    return switch (error.code) {
+      .canceled || .interrupted => const AuthFailure(
+        "تم إلغاء تسجيل الدخول",
+        code: signInCanceledCode,
+      ),
+      .clientConfigurationError || .providerConfigurationError => AuthFailure(
+        "تسجيل الدخول بجوجل غير متاح حالياً، يرجى المحاولة لاحقاً",
+        code: error.code.name,
+      ),
+      _ => AuthFailure(
+        "تعذر تسجيل الدخول بجوجل، يرجى المحاولة مرة أخرى",
+        code: error.code.name,
       ),
     };
   }

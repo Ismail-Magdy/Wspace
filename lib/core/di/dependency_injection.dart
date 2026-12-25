@@ -2,12 +2,26 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_storage/firebase_storage.dart";
 import "package:get_it/get_it.dart";
+import "package:google_sign_in/google_sign_in.dart";
 import "package:internet_connection_checker_plus/internet_connection_checker_plus.dart";
 import "package:logger/logger.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:wspace/core/helpers/abstracts/network_info.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/session_helper.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/shared_pref_helper.dart";
+import "package:wspace/features/auth/data/data_sources/auth_remote_data_source.dart";
+import "package:wspace/features/auth/data/repositories/auth_repository_impl.dart";
+import "package:wspace/features/auth/domain/repositories/auth_repository.dart";
+import "package:wspace/features/auth/domain/use_cases/send_email_verification_use_case.dart";
+import "package:wspace/features/auth/domain/use_cases/send_password_reset_email_use_case.dart";
+import "package:wspace/features/auth/domain/use_cases/sign_in_with_email_use_case.dart";
+import "package:wspace/features/auth/domain/use_cases/sign_in_with_google_use_case.dart";
+import "package:wspace/features/auth/domain/use_cases/sign_out_use_case.dart";
+import "package:wspace/features/auth/domain/use_cases/sign_up_with_email_use_case.dart";
+import "package:wspace/features/auth/presentation/cubit/email_verification_cubit.dart";
+import "package:wspace/features/auth/presentation/cubit/forgot_password_cubit.dart";
+import "package:wspace/features/auth/presentation/cubit/sign_in_cubit.dart";
+import "package:wspace/features/auth/presentation/cubit/sign_up_cubit.dart";
 import "package:wspace/features/onboarding/data/repositories/onboarding_repository_impl.dart";
 import "package:wspace/features/onboarding/domain/repositories/onboarding_repository.dart";
 import "package:wspace/features/onboarding/domain/use_cases/complete_onboarding_use_case.dart";
@@ -26,6 +40,7 @@ Future<void> setupDependencies() async {
     () => FirebaseFirestore.instance,
   );
   getIt.registerLazySingleton<FirebaseStorage>(() => FirebaseStorage.instance);
+  getIt.registerLazySingleton<GoogleSignIn>(() => GoogleSignIn.instance);
 
   // Core External Services
   final sharedPreferences = await SharedPreferences.getInstance();
@@ -46,6 +61,61 @@ Future<void> setupDependencies() async {
 
   _setupSplash();
   _setupOnboarding();
+  _setupAuth();
+}
+
+void _setupAuth() {
+  getIt.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSourceImpl(
+      getIt<FirebaseAuth>(),
+      getIt<FirebaseFirestore>(),
+      getIt<GoogleSignIn>(),
+    ),
+  );
+  getIt.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(getIt<AuthRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<SignInWithEmailUseCase>(
+    () => SignInWithEmailUseCase(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton<SignUpWithEmailUseCase>(
+    () => SignUpWithEmailUseCase(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton<SignInWithGoogleUseCase>(
+    () => SignInWithGoogleUseCase(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton<SendEmailVerificationUseCase>(
+    () => SendEmailVerificationUseCase(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton<SendPasswordResetEmailUseCase>(
+    () => SendPasswordResetEmailUseCase(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton<SignOutUseCase>(
+    () => SignOutUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerFactory<SignInCubit>(
+    () => SignInCubit(
+      getIt<SignInWithEmailUseCase>(),
+      getIt<SignInWithGoogleUseCase>(),
+    ),
+  );
+  getIt.registerFactory<SignUpCubit>(
+    () => SignUpCubit(
+      getIt<SignUpWithEmailUseCase>(),
+      getIt<SignInWithGoogleUseCase>(),
+    ),
+  );
+  getIt.registerFactory<ForgotPasswordCubit>(
+    () => ForgotPasswordCubit(getIt<SendPasswordResetEmailUseCase>()),
+  );
+  getIt.registerFactory<EmailVerificationCubit>(
+    () => EmailVerificationCubit(
+      getIt<SendEmailVerificationUseCase>(),
+      getIt<SignOutUseCase>(),
+    ),
+  );
 }
 
 void _setupOnboarding() {

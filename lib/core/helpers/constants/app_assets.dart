@@ -1,11 +1,16 @@
 abstract class AppAssets {
   static const String imagesPath = "assets/images";
   static const String iconsPath = "assets/icons";
+  static const String svgsPath = "assets/svgs";
   static const String lottiesPath = "assets/lotties";
 
   // Logo
   static const String logo = "$imagesPath/logo/logo.png";
   static const String logoWithWord = "$imagesPath/logo/logo_with_word.png";
+
+  // Auth
+  static const String sentEmail = "$imagesPath/auth/sent_email.png";
+  static const String googleLogo = "$svgsPath/auth/google.svg";
 
   // Splash
   static const String splashTopShape = "$imagesPath/splash/top-shape.svg";
