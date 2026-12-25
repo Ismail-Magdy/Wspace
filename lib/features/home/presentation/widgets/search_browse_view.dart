@@ -5,7 +5,7 @@ import "package:wspace/core/theming/app_colors.dart";
 import "package:wspace/core/theming/app_fonts.dart";
 import "package:wspace/core/widgets/empty_state_widget.dart";
 import "package:wspace/features/home/domain/entities/suggested_city.dart";
-import "package:wspace/features/home/presentation/widgets/network_photo.dart";
+import "package:wspace/core/widgets/network_photo.dart";
 import "package:wspace/features/home/presentation/widgets/section_title.dart";
 
 /// Before Searching: Recent Searches And Suggested Cities.

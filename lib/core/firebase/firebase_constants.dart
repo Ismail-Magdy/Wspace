@@ -4,6 +4,7 @@ abstract class FirebaseConstants {
   static const String workspacesCollection = "workspaces";
   static const String bannersCollection = "banners";
   static const String roomsCollection = "rooms";
+  static const String slotsCollection = "slots";
   static const String bookingsCollection = "bookings";
   static const String offersCollection = "offers";
   static const String notificationsCollection = "notifications";
@@ -39,10 +40,83 @@ abstract class FirebaseConstants {
   static const String fieldGalleryUrls = "galleryUrls";
   static const String fieldMinHourlyPrice = "minHourlyPrice";
   static const String fieldRating = "rating";
+  static const String fieldDescription = "description";
+  static const String fieldGoogleMapsUrl = "googleMapsUrl";
+  static const String fieldOpenTime = "openTime";
+  static const String fieldCloseTime = "closeTime";
+  static const String fieldOffDays = "offDays";
+  static const String fieldAmenities = "amenities";
 
   /// Distinct Room Types Of The Active Rooms ("shared", "private",
   /// "meeting"). The Admin App Keeps It In Sync Like [fieldMinHourlyPrice].
   static const String fieldRoomTypes = "roomTypes";
+
+  // Room Document Fields
+  static const String fieldRoomType = "roomType";
+  static const String fieldCapacity = "capacity";
+  static const String fieldHourlyPrice = "hourlyPrice";
+  static const String fieldDailyPrice = "dailyPrice";
+  static const String fieldWeeklyPrice = "weeklyPrice";
+  static const String fieldMonthlyPrice = "monthlyPrice";
+  static const String fieldDiscountedHourlyPrice = "discountedHourlyPrice";
+  static const String fieldDiscountValidUntil = "discountValidUntil";
+  static const String fieldFeatures = "features";
+  static const String fieldImageUrls = "imageUrls";
+
+  // Booking Document Fields
+  static const String fieldBookingCode = "bookingCode";
+  static const String fieldUserName = "userName";
+  static const String fieldUserEmail = "userEmail";
+  static const String fieldUserPhone = "userPhone";
+  static const String fieldWorkspaceId = "workspaceId";
+  static const String fieldWorkspaceName = "workspaceName";
+  static const String fieldWorkspaceImageUrl = "workspaceImageUrl";
+  static const String fieldWorkspaceLocation = "workspaceLocation";
+  static const String fieldWorkspaceRating = "workspaceRating";
+  static const String fieldRoomId = "roomId";
+  static const String fieldRoomName = "roomName";
+  static const String fieldStartTime = "startTime";
+  static const String fieldEndTime = "endTime";
+  static const String fieldDateKey = "dateKey";
+  static const String fieldStartHour = "startHour";
+  static const String fieldDurationHours = "durationHours";
+  static const String fieldTotalPrice = "totalPrice";
+  static const String fieldDiscountAmount = "discountAmount";
+  static const String fieldPromoCode = "promoCode";
+  static const String fieldFinalPrice = "finalPrice";
+  static const String fieldStatus = "status";
+  static const String fieldPaymentStatus = "paymentStatus";
+  static const String fieldSeatLimit = "seatLimit";
+  static const String fieldSlotIds = "slotIds";
+  static const String fieldCancelledAt = "cancelledAt";
+  static const String fieldCancelledBy = "cancelledBy";
+  static const String fieldRescheduledAt = "rescheduledAt";
+
+  // Booking Status Values Shared With The Admin App
+  static const String statusPending = "pending";
+  static const String statusConfirmed = "confirmed";
+  static const String statusCompleted = "completed";
+  static const String statusCancelled = "cancelled";
+  static const String paymentUnpaid = "unpaid";
+  static const String paymentPaid = "paid";
+  static const String paymentRefunded = "refunded";
+  static const String cancelledByUser = "user";
+
+  // Slot Document Fields: One Document Per Room Hour, Holding The Codes Of
+  // The Bookings That Use It
+  static const String fieldHour = "hour";
+  static const String fieldEpochHour = "epochHour";
+  static const String fieldBookingIds = "bookingIds";
+  static const String fieldLastBookingId = "lastBookingId";
+
+  // Promo Code Document Fields
+  static const String fieldCode = "code";
+  static const String fieldDiscountType = "discountType";
+  static const String fieldDiscountValue = "discountValue";
+  static const String fieldMaxUses = "maxUses";
+  static const String fieldUsedCount = "usedCount";
+  static const String fieldMinOrderAmount = "minOrderAmount";
+  static const String discountTypePercentage = "percentage";
 
   // Banner Document Fields
   static const String fieldImageUrl = "imageUrl";

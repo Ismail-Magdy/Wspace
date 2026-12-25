@@ -48,7 +48,11 @@ void main() {
   ) async {
     when(() => useCase(any())).thenAnswer((_) async => AppSuccess(destination));
     await tester.pumpWidget(
-      WspaceApp(appRouter: AppRouter(), initialRoute: Routes.splashScreen),
+      WspaceApp(
+        appRouter: AppRouter(),
+        initialRoute: Routes.splashScreen,
+        showConnectivityOverlay: false,
+      ),
     );
   }
 

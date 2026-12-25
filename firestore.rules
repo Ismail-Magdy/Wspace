@@ -18,6 +18,231 @@ service cloud.firestore {
       return value == null || (value is string && value.size() <= maxLength);
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    // ---------------------------------------------------------------------
+    // Bookings. The Booking Id Is Its Code ("WSP-12345"). Every Booked Hour
+    // Of A Room Has A Lock Document In rooms/{roomId}/slots/{epochHour}
+    // Listing The Bookings Holding It, Capped At The Booking's seatLimit.
+    // A Booking Is Only Accepted Together With Its Locks (Checked With
+    // getAfter), So Two Bookings Can Never Overlap Beyond The Room's Seats.
+    // ---------------------------------------------------------------------
+
+    function bookingPath(code) {
+      return /databases/$(database)/documents/bookings/$(code);
+    }
+
+    function roomPath(data) {
+      return /databases/$(database)/documents/workspaces/$(data.workspaceId)/rooms/$(data.roomId);
+    }
+
+    function slotPath(data, slotId) {
+      return /databases/$(database)/documents/workspaces/$(data.workspaceId)/rooms/$(data.roomId)/slots/$(slotId);
+    }
+
+    function isActiveStatus(status) {
+      return status in ['pending', 'confirmed'];
+    }
+
+    // Hours Since The Epoch; Slot Ids Are These Numbers As Strings
+    function startEpochHour(data) {
+      return int(data.startTime.toMillis() / 3600000);
+    }
+
+    // At Most 8 Hours: Each Hour Costs One getAfter, And Rules Allow 10
+    // Document Lookups Per Check
+    function isValidSchedule(data) {
+      return data.durationHours is int
+        && data.durationHours >= 1
+        && data.durationHours <= 8
+        && data.startTime is timestamp
+        && data.startTime > request.time
+        && data.startTime < request.time + duration.value(31, 'd')
+        && data.startTime.toMillis() % 3600000 == 0
+        && data.endTime == data.startTime + duration.value(data.durationHours, 'h')
+        && data.dateKey is string
+        && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.startHour is int
+        && data.startHour >= 0
+        && data.startHour + data.durationHours <= 24
+        && data.slotIds is list
+        && data.slotIds.size() == data.durationHours;
+    }
+
+    // Slot i Is Exactly The i-th Hour Of The Booking And Holds Its Code
+    // After This Write
+    function holdsSlot(data, code, i) {
+      return data.durationHours <= i || (
+        data.slotIds[i] == string(startEpochHour(data) + i)
+        && getAfter(slotPath(data, data.slotIds[i])).data.bookingIds.hasAny([code])
+      );
+    }
+
+    function holdsAllSlots(data, code) {
+      return holdsSlot(data, code, 0) && holdsSlot(data, code, 1)
+        && holdsSlot(data, code, 2) && holdsSlot(data, code, 3)
+        && holdsSlot(data, code, 4) && holdsSlot(data, code, 5)
+        && holdsSlot(data, code, 6) && holdsSlot(data, code, 7);
+    }
+
+    function hasActiveRoomDiscount(room) {
+      return room.get('discountedHourlyPrice', 0) is number
+        && room.get('discountedHourlyPrice', 0) > 0
+        && room.discountedHourlyPrice < room.hourlyPrice
+        && (room.get('discountValidUntil', null) == null
+            || room.discountValidUntil > request.time);
+    }
+
+    // Shared Rooms Are Booked By The Seat; Private And Meeting Rooms Whole
+    function isValidSeatLimit(data, room) {
+      let type = room.get('roomType', '');
+      let capacity = room.get('capacity', 1);
+      let bySeat = (type == 'shared' || type == '') && capacity > 1;
+      return (bySeat && data.seatLimit == capacity)
+        || (!bySeat && data.seatLimit == 1);
+    }
+
+    // Promo Discounts Cannot Be Looked Up From Rules (Codes Live In Random
+    // Ids), So They Are Bounded Here And Verified By The Admin On Review
+    function isValidNewPrice(data, room) {
+      return data.hourlyPrice is number
+        && data.hourlyPrice > 0
+        && (data.hourlyPrice == room.hourlyPrice
+            || (hasActiveRoomDiscount(room)
+                && data.hourlyPrice == room.discountedHourlyPrice))
+        && data.totalPrice == data.hourlyPrice * data.durationHours
+        && data.discountAmount is number
+        && data.discountAmount >= 0
+        && data.discountAmount <= data.totalPrice
+        && isText(data.promoCode, 40)
+        && (data.promoCode != '' || data.discountAmount == 0)
+        && data.finalPrice == data.totalPrice - data.discountAmount;
+    }
+
+    function isValidNewBooking(code) {
+      let data = request.resource.data;
+      let room = get(roomPath(data)).data;
+      return code.matches('^WSP-[0-9]{5}$')
+        && data.keys().hasOnly([
+             'bookingCode', 'userId', 'userName', 'userEmail', 'userPhone',
+             'workspaceId', 'workspaceName', 'workspaceImageUrl',
+             'workspaceLocation', 'workspaceRating', 'roomId', 'roomName',
+             'roomType', 'seatLimit', 'startTime', 'endTime', 'dateKey',
+             'startHour', 'durationHours', 'slotIds', 'hourlyPrice',
+             'totalPrice', 'discountAmount', 'promoCode', 'finalPrice',
+             'status', 'paymentStatus', 'createdAt', 'updatedAt'])
+        && data.bookingCode == code
+        && data.userId == request.auth.uid
+        && data.userEmail == request.auth.token.get('email', '')
+        && isText(data.userName, 100)
+        && isText(data.userPhone, 20)
+        && isText(data.workspaceId, 128)
+        && isText(data.workspaceName, 200)
+        && isText(data.workspaceImageUrl, 2048)
+        && isText(data.workspaceLocation, 300)
+        && data.workspaceRating is number
+        && isText(data.roomId, 128)
+        && isText(data.roomName, 200)
+        && isText(data.roomType, 20)
+        && data.status == 'pending'
+        && data.paymentStatus == 'unpaid'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && room.isActive == true
+        && isValidSeatLimit(data, room)
+        && isValidSchedule(data)
+        && isValidNewPrice(data, room)
+        && holdsAllSlots(data, code);
+    }
+
+    function isOwnCancel() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return before.userId == request.auth.uid
+        && isActiveStatus(before.status)
+        && before.startTime > request.time
+        && after.diff(before).affectedKeys()
+             .hasOnly(['status', 'cancelledAt', 'cancelledBy', 'updatedAt'])
+        && after.status == 'cancelled'
+        && after.cancelledAt == request.time
+        && after.cancelledBy == 'user'
+        && after.updatedAt == request.time;
+    }
+
+    // A Confirmed, Paid Booking Stays Confirmed; Anything Else Goes Back To
+    // The Admin. A Paid Booking Keeps Its Duration, And The Price Per Hour
+    // And Discount Can Only Stay Or Shrink.
+    function isOwnReschedule(code) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let keepsConfirmation = before.status == 'confirmed'
+        && before.paymentStatus == 'paid';
+      return before.userId == request.auth.uid
+        && isActiveStatus(before.status)
+        && before.startTime > request.time
+        && after.diff(before).affectedKeys().hasOnly([
+             'startTime', 'endTime', 'dateKey', 'startHour', 'durationHours',
+             'slotIds', 'totalPrice', 'discountAmount', 'finalPrice',
+             'status', 'updatedAt', 'rescheduledAt'])
+        && ((keepsConfirmation && after.status == 'confirmed')
+            || (!keepsConfirmation && after.status == 'pending'))
+        && (before.paymentStatus != 'paid'
+            || after.durationHours == before.durationHours)
+        && after.updatedAt == request.time
+        && after.rescheduledAt == request.time
+        && isValidSchedule(after)
+        && after.totalPrice == before.hourlyPrice * after.durationHours
+        && after.discountAmount is number
+        && after.discountAmount >= 0
+        && after.discountAmount <= before.discountAmount
+        && after.discountAmount <= after.totalPrice
+        && after.finalPrice == after.totalPrice - after.discountAmount
+        && holdsAllSlots(after, code);
+    }
+
+    // The Booking Named In lastBookingId Is The One Joining Or Leaving
+    function slotBooking() {
+      return getAfter(bookingPath(request.resource.data.lastBookingId)).data;
+    }
+
+    function isOwnBookingOfRoom(booking, workspaceId, roomId) {
+      return booking.userId == request.auth.uid
+        && booking.workspaceId == workspaceId
+        && booking.roomId == roomId;
+    }
+
+    // Only The Booking's Own Hours, And Never Past Its Seat Limit
+    function isSlotJoin(workspaceId, roomId, slotId, before, after) {
+      let code = after.lastBookingId;
+      let booking = slotBooking();
+      return isOwnBookingOfRoom(booking, workspaceId, roomId)
+        && isActiveStatus(booking.status)
+        && booking.slotIds.hasAny([slotId])
+        && !before.hasAny([code])
+        && after.bookingIds.size() == before.size() + 1
+        && after.bookingIds.hasAll(before)
+        && after.bookingIds.hasAny([code])
+        && after.bookingIds.size() <= booking.seatLimit;
+    }
+
+    // A Booking Lets Go Of An Hour Once Cancelled Or Moved Off It
+    function isSlotLeave(workspaceId, roomId, slotId, before, after) {
+      let code = after.lastBookingId;
+      let booking = slotBooking();
+      return isOwnBookingOfRoom(booking, workspaceId, roomId)
+        && (booking.status == 'cancelled' || !booking.slotIds.hasAny([slotId]))
+        && before.hasAny([code])
+        && !after.bookingIds.hasAny([code])
+        && after.bookingIds.size() == before.size() - 1
+        && before.hasAll(after.bookingIds);
+    }
+
     // Each user reads and edits only their own profile. Points and identity
     // fields are never changed by the client.
     match /users/{userId} {
@@ -55,11 +280,59 @@ service cloud.firestore {
       match /rooms/{roomId} {
         allow read: if true;
         allow write: if isAdmin();
+
+        // Hour Locks. They Hold Only Booking Codes, No Personal Data.
+        match /slots/{slotId} {
+          allow read: if isSignedIn();
+
+          allow create: if isSignedIn()
+            && request.resource.data.keys().hasOnly(
+                 ['dateKey', 'hour', 'epochHour', 'bookingIds', 'lastBookingId'])
+            && request.resource.data.epochHour is int
+            && slotId == string(request.resource.data.epochHour)
+            && request.resource.data.dateKey == slotBooking().dateKey
+            && request.resource.data.hour is int
+            && request.resource.data.bookingIds == [request.resource.data.lastBookingId]
+            && isSlotJoin(workspaceId, roomId, slotId, [], request.resource.data);
+
+          allow update: if isSignedIn()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['bookingIds', 'lastBookingId'])
+            && (isSlotJoin(workspaceId, roomId, slotId,
+                  resource.data.bookingIds, request.resource.data)
+                || isSlotLeave(workspaceId, roomId, slotId,
+                  resource.data.bookingIds, request.resource.data));
+
+          allow delete: if isAdmin();
+          allow write: if isAdmin();
+        }
       }
     }
 
     match /banners/{bannerId} {
       allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Users Read Only Their Own Bookings. A Missing Code Can Be Read, So
+    // The App Can Check A Fresh Code Is Free Inside Its Transaction.
+    match /bookings/{bookingId} {
+      allow get: if (isSignedIn() && resource == null)
+        || isOwner(resource.data.userId)
+        || isAdmin();
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid)
+        || isAdmin();
+
+      allow create: if isSignedIn() && isValidNewBooking(bookingId);
+      allow update: if (isSignedIn() && (isOwnCancel() || isOwnReschedule(bookingId)))
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Looked Up By Code With A Single-Result Query
+    match /promo_codes/{promoId} {
+      allow list: if (isSignedIn() && request.query.limit <= 1) || isAdmin();
+      allow get: if isAdmin();
       allow write: if isAdmin();
     }
 

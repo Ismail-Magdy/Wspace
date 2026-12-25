@@ -33,6 +33,31 @@ abstract class AppConstants {
   /// Points That Fill The Activity Progress Bar. Placeholder Until The
   /// Points Policy Is Approved (PRD: Points Are P2).
   static const int pointsProgressTarget = 1000;
+
+  // Booking
+  /// Days Ahead A Booking Can Start, Counting Today.
+  static const int bookingWindowDays = 30;
+
+  /// Each Booked Hour Costs One Lookup In The Security Rules, Which Allow
+  /// Ten Per Check, So Longer Bookings Would Be Rejected.
+  static const int maxBookingHours = 8;
+  static const int millisecondsPerHour = 3600000;
+  static const int minutesPerHour = 60;
+  static const int hoursPerDay = 24;
+  static const int bookingCodeDigits = 5;
+  static const String bookingCodePrefix = "WSP-";
+
+  /// Fresh Codes Tried When A Generated Booking Code Is Already Taken.
+  static const int bookingCodeAttempts = 3;
+  static const int myBookingsLimit = 50;
+  static const int roomsQueryLimit = 50;
+  static const Duration backOnlineDisplayDuration = Duration(
+    milliseconds: 1800,
+  );
+
+  /// Placeholder Until The Business Approves A Policy (BRD Open Question).
+  static const String bookingCancellationPolicy =
+      "تقدر تلغي الحجز أو تغيّر موعده في أي وقت قبل ما يبدأ. لو الحجز مدفوع، المبلغ بيترد بعد مراجعة الإدارة.";
   static const int phoneNumberLength = 11;
 
   static const double defaultPadding = 16.0;

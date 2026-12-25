@@ -22,6 +22,14 @@ abstract class AppColors {
 
   static const Color inactiveIndicator = Color(0xFFC4B5FD);
 
+  // Drawn Map Preview
+  static const Color mapLand = Color(0xFFEFF3EC);
+  static const Color mapPark = Color(0xFFCFE8C6);
+
+  // Booking Code Card And Policy Notes
+  static const Color amberSurface = Color(0xFFFFF4D6);
+  static const Color amberBorder = Color(0xFFF5D58A);
+
   /// Purple On The Left Fading To Cyan On The Right, As In The Design.
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.centerLeft,

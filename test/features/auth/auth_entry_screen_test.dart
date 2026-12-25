@@ -39,7 +39,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      WspaceApp(appRouter: AppRouter(), initialRoute: Routes.authEntryScreen),
+      WspaceApp(
+        appRouter: AppRouter(),
+        initialRoute: Routes.authEntryScreen,
+        showConnectivityOverlay: false,
+      ),
     );
     await tester.pumpAndSettle();
   }

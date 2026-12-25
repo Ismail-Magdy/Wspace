@@ -55,10 +55,12 @@ flutter:
     - assets/images/splash/
     - assets/images/on_boarding/
     - assets/images/home/
+    - assets/images/booking/
     - assets/icons/
     - assets/svgs/auth/
     - assets/svgs/root/
     - assets/svgs/home/
+    - assets/svgs/booking/
     - assets/lotties/
 
   fonts:

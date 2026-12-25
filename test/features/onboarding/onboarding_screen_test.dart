@@ -28,7 +28,11 @@ void main() {
 
   Future<void> pumpOnboarding(WidgetTester tester) async {
     await tester.pumpWidget(
-      WspaceApp(appRouter: AppRouter(), initialRoute: Routes.onBoardingScreen),
+      WspaceApp(
+        appRouter: AppRouter(),
+        initialRoute: Routes.onBoardingScreen,
+        showConnectivityOverlay: false,
+      ),
     );
     await tester.pumpAndSettle();
   }

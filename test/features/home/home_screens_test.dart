@@ -57,7 +57,11 @@ void main() {
     addTearDown(getIt.reset);
 
     await tester.pumpWidget(
-      WspaceApp(appRouter: AppRouter(), initialRoute: Routes.rootScreen),
+      WspaceApp(
+        appRouter: AppRouter(),
+        initialRoute: Routes.rootScreen,
+        showConnectivityOverlay: false,
+      ),
     );
     await tester.pump();
     return cubit;
@@ -75,9 +79,8 @@ void main() {
     expect(find.text("أكاديمية النور"), findsOneWidget);
 
     await tester.tap(find.text("مكاتب فردية"));
-    verify(
-      () => cubit.selectCategory(WorkspaceCategory.privateOffices),
-    ).called(1);
+    verify(() => cubit.selectCategory(WorkspaceCategory.privateOffices))
+        .called(1);
   });
 
   testWidgets("home shows a skeleton while loading", (tester) async {
@@ -143,7 +146,11 @@ void main() {
       addTearDown(getIt.reset);
 
       await tester.pumpWidget(
-        WspaceApp(appRouter: AppRouter(), initialRoute: Routes.searchScreen),
+        WspaceApp(
+          appRouter: AppRouter(),
+          initialRoute: Routes.searchScreen,
+          showConnectivityOverlay: false,
+        ),
       );
       await tester.pumpAndSettle();
     }

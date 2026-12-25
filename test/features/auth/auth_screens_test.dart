@@ -75,7 +75,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      WspaceApp(appRouter: AppRouter(), initialRoute: route),
+      WspaceApp(
+        appRouter: AppRouter(),
+        initialRoute: route,
+        showConnectivityOverlay: false,
+      ),
     );
     await tester.pumpAndSettle();
   }

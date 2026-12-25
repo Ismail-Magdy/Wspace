@@ -7,7 +7,7 @@ import "package:wspace/core/helpers/spacing/spacing.dart";
 import "package:wspace/core/routing/routes.dart";
 import "package:wspace/core/theming/app_colors.dart";
 import "package:wspace/features/home/domain/entities/promo_banner.dart";
-import "package:wspace/features/home/presentation/widgets/network_photo.dart";
+import "package:wspace/core/widgets/network_photo.dart";
 
 /// Swipeable Offers. Each Opens The Workspace It Promotes.
 class PromoBannerCarousel extends StatefulWidget {
@@ -46,13 +46,15 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
               return Padding(
                 padding: .symmetric(horizontal: 20.w),
                 child: Semantics(
-                  button: true,
+                  button: banner.linkedWorkspaceId.isNotEmpty,
                   label: banner.linkedWorkspaceName,
                   child: GestureDetector(
-                    onTap: () => context.pushNamed(
-                      Routes.workspaceDetailsScreen,
-                      arguments: banner.linkedWorkspaceName,
-                    ),
+                    onTap: banner.linkedWorkspaceId.isEmpty
+                        ? null
+                        : () => context.pushNamed(
+                            Routes.workspaceDetailsScreen,
+                            arguments: banner.linkedWorkspaceId,
+                          ),
                     child: ClipRRect(
                       borderRadius: .circular(16.r),
                       child: Skeleton.replace(
