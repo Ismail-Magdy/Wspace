@@ -17,6 +17,22 @@ abstract class AppConstants {
   /// Space Scrolling Content Leaves At The Bottom So It Clears The Floating
   /// Navigation Bar.
   static const double floatingNavBarClearance = 110;
+
+  // Home And Search
+  /// Shown Until The User Picks A Governorate From The Home Header.
+  static const String defaultGovernorate = "القليوبية";
+  static const Duration searchDebounceDuration = Duration(milliseconds: 300);
+  static const int maxRecentSearches = 8;
+  static const int maxSuggestedCities = 4;
+
+  /// Upper Bound For One Governorate. Search And Filters Run On This Cached
+  /// List, So It Is Fetched Once Instead Of Paged.
+  static const int workspacesQueryLimit = 100;
+  static const int bannersQueryLimit = 10;
+
+  /// Points That Fill The Activity Progress Bar. Placeholder Until The
+  /// Points Policy Is Approved (PRD: Points Are P2).
+  static const int pointsProgressTarget = 1000;
   static const int phoneNumberLength = 11;
 
   static const double defaultPadding = 16.0;

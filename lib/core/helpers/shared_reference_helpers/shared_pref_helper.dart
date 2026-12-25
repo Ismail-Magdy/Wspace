@@ -15,6 +15,12 @@ class SharedPrefHelper {
 
   String? getString(String key) => _prefs.getString(key);
 
+  Future<bool> setStringList(String key, List<String> value) =>
+      _prefs.setStringList(key, value);
+
+  List<String> getStringList(String key) =>
+      _prefs.getStringList(key) ?? const [];
+
   Future<bool> setInt(String key, int value) => _prefs.setInt(key, value);
 
   int? getInt(String key) => _prefs.getInt(key);

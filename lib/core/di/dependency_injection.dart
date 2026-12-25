@@ -22,6 +22,21 @@ import "package:wspace/features/auth/presentation/cubit/email_verification_cubit
 import "package:wspace/features/auth/presentation/cubit/forgot_password_cubit.dart";
 import "package:wspace/features/auth/presentation/cubit/sign_in_cubit.dart";
 import "package:wspace/features/auth/presentation/cubit/sign_up_cubit.dart";
+import "package:wspace/features/home/data/data_sources/home_remote_data_source.dart";
+import "package:wspace/features/home/data/repositories/home_preferences_repository_impl.dart";
+import "package:wspace/features/home/data/repositories/home_repository_impl.dart";
+import "package:wspace/features/home/domain/repositories/home_preferences_repository.dart";
+import "package:wspace/features/home/domain/repositories/home_repository.dart";
+import "package:wspace/features/home/domain/use_cases/add_recent_search_use_case.dart";
+import "package:wspace/features/home/domain/use_cases/clear_recent_searches_use_case.dart";
+import "package:wspace/features/home/domain/use_cases/get_active_banners_use_case.dart";
+import "package:wspace/features/home/domain/use_cases/get_home_profile_use_case.dart";
+import "package:wspace/features/home/domain/use_cases/get_recent_searches_use_case.dart";
+import "package:wspace/features/home/domain/use_cases/get_selected_governorate_use_case.dart";
+import "package:wspace/features/home/domain/use_cases/get_workspaces_use_case.dart";
+import "package:wspace/features/home/domain/use_cases/save_selected_governorate_use_case.dart";
+import "package:wspace/features/home/presentation/cubit/home_cubit.dart";
+import "package:wspace/features/home/presentation/cubit/search_cubit.dart";
 import "package:wspace/features/onboarding/data/repositories/onboarding_repository_impl.dart";
 import "package:wspace/features/onboarding/domain/repositories/onboarding_repository.dart";
 import "package:wspace/features/onboarding/domain/use_cases/complete_onboarding_use_case.dart";
@@ -62,6 +77,7 @@ Future<void> setupDependencies() async {
   _setupSplash();
   _setupOnboarding();
   _setupAuth();
+  _setupHome();
 }
 
 void _setupAuth() {
@@ -139,5 +155,66 @@ void _setupSplash() {
   );
   getIt.registerFactory<SplashCubit>(
     () => SplashCubit(getIt<GetStartupDestinationUseCase>()),
+  );
+}
+
+void _setupHome() {
+  getIt.registerLazySingleton<HomeRemoteDataSource>(
+    () => HomeRemoteDataSourceImpl(
+      getIt<FirebaseFirestore>(),
+      getIt<FirebaseAuth>(),
+    ),
+  );
+  // Singleton So The In-Memory Workspace Cache Outlives Each Screen
+  getIt.registerLazySingleton<HomeRepository>(
+    () => HomeRepositoryImpl(getIt<HomeRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<HomePreferencesRepository>(
+    () => HomePreferencesRepositoryImpl(getIt<SharedPrefHelper>()),
+  );
+
+  getIt.registerLazySingleton<GetWorkspacesUseCase>(
+    () => GetWorkspacesUseCase(getIt<HomeRepository>()),
+  );
+  getIt.registerLazySingleton<GetActiveBannersUseCase>(
+    () => GetActiveBannersUseCase(getIt<HomeRepository>()),
+  );
+  getIt.registerLazySingleton<GetHomeProfileUseCase>(
+    () => GetHomeProfileUseCase(getIt<HomeRepository>()),
+  );
+  getIt.registerLazySingleton<GetSelectedGovernorateUseCase>(
+    () => GetSelectedGovernorateUseCase(getIt<HomePreferencesRepository>()),
+  );
+  getIt.registerLazySingleton<SaveSelectedGovernorateUseCase>(
+    () => SaveSelectedGovernorateUseCase(getIt<HomePreferencesRepository>()),
+  );
+  getIt.registerLazySingleton<GetRecentSearchesUseCase>(
+    () => GetRecentSearchesUseCase(getIt<HomePreferencesRepository>()),
+  );
+  getIt.registerLazySingleton<AddRecentSearchUseCase>(
+    () => AddRecentSearchUseCase(getIt<HomePreferencesRepository>()),
+  );
+  getIt.registerLazySingleton<ClearRecentSearchesUseCase>(
+    () => ClearRecentSearchesUseCase(getIt<HomePreferencesRepository>()),
+  );
+
+  getIt.registerFactory<HomeCubit>(
+    () => HomeCubit(
+      getIt<GetWorkspacesUseCase>(),
+      getIt<GetActiveBannersUseCase>(),
+      getIt<GetHomeProfileUseCase>(),
+      getIt<GetSelectedGovernorateUseCase>(),
+      getIt<SaveSelectedGovernorateUseCase>(),
+      getIt<NetworkInfo>(),
+    ),
+  );
+  getIt.registerFactory<SearchCubit>(
+    () => SearchCubit(
+      getIt<GetWorkspacesUseCase>(),
+      getIt<GetSelectedGovernorateUseCase>(),
+      getIt<GetRecentSearchesUseCase>(),
+      getIt<AddRecentSearchUseCase>(),
+      getIt<ClearRecentSearchesUseCase>(),
+    ),
   );
 }

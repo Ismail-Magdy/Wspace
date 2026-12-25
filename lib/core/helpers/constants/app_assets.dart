@@ -22,6 +22,10 @@ abstract class AppAssets {
   static const String userIcon = "$svgsPath/root/user.svg";
   static const String userFillIcon = "$svgsPath/root/user_fill.svg";
 
+  // Home
+  static const String notificationIcon = "$svgsPath/home/notification.svg";
+  static const String noInternet = "$imagesPath/home/no_internet.png";
+
   // Splash
   static const String splashTopShape = "$imagesPath/splash/top-shape.svg";
   static const String splashBottomShape = "$imagesPath/splash/bottom-shape.svg";

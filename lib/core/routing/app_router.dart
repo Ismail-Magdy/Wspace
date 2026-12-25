@@ -11,9 +11,14 @@ import "package:wspace/features/auth/presentation/screens/auth_entry_screen.dart
 import "package:wspace/features/auth/presentation/screens/forgot_password_screen.dart";
 import "package:wspace/features/auth/presentation/screens/login_screen.dart";
 import "package:wspace/features/auth/presentation/screens/sign_up_screen.dart";
+import "package:wspace/features/home/presentation/cubit/home_cubit.dart";
+import "package:wspace/features/home/presentation/cubit/search_cubit.dart";
+import "package:wspace/features/home/presentation/screens/home_screen.dart";
+import "package:wspace/features/home/presentation/screens/search_screen.dart";
+import "package:wspace/features/notifications/presentation/screens/notifications_screen.dart";
 import "package:wspace/features/onboarding/presentation/cubit/onboarding_cubit.dart";
-import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/features/onboarding/presentation/screens/onboarding_screen.dart";
+import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
 import "package:wspace/features/splash/presentation/screens/splash_screen.dart";
 
@@ -67,9 +72,31 @@ class AppRouter {
 
       case Routes.rootScreen:
         return MaterialPageRoute(
-          // Placeholder Home Tab Until The Home Feature Is Built
-          builder: (_) => const RootScreen(
-            homeTab: BasePlaceholderScreen(title: "الرئيسية"),
+          builder: (_) => RootScreen(
+            homeTab: BlocProvider<HomeCubit>(
+              create: (_) => getIt<HomeCubit>()..load(),
+              child: const HomeScreen(),
+            ),
+          ),
+        );
+
+      case Routes.searchScreen:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider<SearchCubit>(
+            create: (_) => getIt<SearchCubit>()..load(),
+            child: const SearchScreen(),
+          ),
+        );
+
+      case Routes.notificationsScreen:
+        return MaterialPageRoute(builder: (_) => const NotificationsScreen());
+
+      // Placeholder Until The Space Details Feature Is Built
+      case Routes.workspaceDetailsScreen:
+        final name = _stringArgument(settings);
+        return MaterialPageRoute(
+          builder: (_) => BasePlaceholderScreen(
+            title: (name == null || name.isEmpty) ? "تفاصيل المكان" : name,
           ),
         );
 
