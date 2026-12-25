@@ -15,6 +15,7 @@ import "package:wspace/features/splash/domain/entities/startup_destination.dart"
 import "package:wspace/features/splash/domain/use_cases/get_startup_destination_use_case.dart";
 import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
 import "package:wspace/features/splash/presentation/screens/splash_screen.dart";
+import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/wspace_app.dart";
 
 class MockGetStartupDestinationUseCase extends Mock
@@ -78,6 +79,6 @@ void main() {
     await pumpSplash(tester, StartupDestination.home);
     await tester.pumpAndSettle();
 
-    expect(find.text("الرئيسية"), findsOneWidget);
+    expect(find.byType(RootScreen), findsOneWidget);
   });
 }

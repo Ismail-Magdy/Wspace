@@ -10,7 +10,15 @@ import "package:wspace/core/theming/app_colors.dart";
 class ExitConfirmationWrapper extends StatelessWidget {
   final Widget child;
 
-  const ExitConfirmationWrapper({super.key, required this.child});
+  /// Runs First On Every Back Press. Returning True Means The Press Was
+  /// Handled (For Example By Switching Tabs) And The Exit Dialog Is Skipped.
+  final bool Function()? onBackPressed;
+
+  const ExitConfirmationWrapper({
+    super.key,
+    required this.child,
+    this.onBackPressed,
+  });
 
   Future<bool> _onWillPop(BuildContext context) async {
     final shouldExit = await showDialog<bool>(
@@ -78,9 +86,10 @@ class ExitConfirmationWrapper extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          _onWillPop(context);
+        if (didPop || (onBackPressed?.call() ?? false)) {
+          return;
         }
+        _onWillPop(context);
       },
       child: child,
     );

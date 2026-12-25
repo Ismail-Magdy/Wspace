@@ -12,6 +12,7 @@ import "package:wspace/features/auth/presentation/screens/forgot_password_screen
 import "package:wspace/features/auth/presentation/screens/login_screen.dart";
 import "package:wspace/features/auth/presentation/screens/sign_up_screen.dart";
 import "package:wspace/features/onboarding/presentation/cubit/onboarding_cubit.dart";
+import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/features/onboarding/presentation/screens/onboarding_screen.dart";
 import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
 import "package:wspace/features/splash/presentation/screens/splash_screen.dart";
@@ -64,10 +65,12 @@ class AppRouter {
           ),
         );
 
-      // Placeholder Until The Home Feature Is Built
-      case Routes.homeScreen:
+      case Routes.rootScreen:
         return MaterialPageRoute(
-          builder: (_) => const BasePlaceholderScreen(title: "الرئيسية"),
+          // Placeholder Home Tab Until The Home Feature Is Built
+          builder: (_) => const RootScreen(
+            homeTab: BasePlaceholderScreen(title: "الرئيسية"),
+          ),
         );
 
       default:

@@ -12,6 +12,16 @@ abstract class AppAssets {
   static const String sentEmail = "$imagesPath/auth/sent_email.png";
   static const String googleLogo = "$svgsPath/auth/google.svg";
 
+  // Root Navigation
+  static const String homeIcon = "$svgsPath/root/home.svg";
+  static const String homeFillIcon = "$svgsPath/root/home_fill.svg";
+  static const String calendarIcon = "$svgsPath/root/calendar.svg";
+  static const String calendarFillIcon = "$svgsPath/root/calendar_fill.svg";
+  static const String heartIcon = "$svgsPath/root/heart.svg";
+  static const String heartFillIcon = "$svgsPath/root/heart_fill.svg";
+  static const String userIcon = "$svgsPath/root/user.svg";
+  static const String userFillIcon = "$svgsPath/root/user_fill.svg";
+
   // Splash
   static const String splashTopShape = "$imagesPath/splash/top-shape.svg";
   static const String splashBottomShape = "$imagesPath/splash/bottom-shape.svg";

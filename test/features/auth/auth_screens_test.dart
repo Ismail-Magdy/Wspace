@@ -17,6 +17,7 @@ import "package:wspace/features/auth/presentation/cubit/email_verification_cubit
 import "package:wspace/features/auth/presentation/cubit/sign_in_cubit.dart";
 import "package:wspace/features/auth/presentation/cubit/sign_up_cubit.dart";
 import "package:wspace/features/auth/presentation/screens/login_screen.dart";
+import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/wspace_app.dart";
 
 class MockSignInWithEmail extends Mock implements SignInWithEmailUseCase {}
@@ -93,7 +94,7 @@ void main() {
 
     await enterLogin(tester);
 
-    expect(find.text("الرئيسية"), findsOneWidget);
+    expect(find.byType(RootScreen), findsOneWidget);
   });
 
   testWidgets("an unverified user sees the notice and is signed out on OK", (
