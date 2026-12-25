@@ -7,6 +7,10 @@ import "package:wspace/core/helpers/abstracts/use_case.dart";
 import "package:wspace/core/helpers/constants/app_constants.dart";
 import "package:wspace/core/routing/app_router.dart";
 import "package:wspace/core/routing/routes.dart";
+import "package:wspace/features/auth/presentation/screens/auth_entry_screen.dart";
+import "package:wspace/features/onboarding/domain/use_cases/complete_onboarding_use_case.dart";
+import "package:wspace/features/onboarding/presentation/cubit/onboarding_cubit.dart";
+import "package:wspace/features/onboarding/presentation/screens/onboarding_screen.dart";
 import "package:wspace/features/splash/domain/entities/startup_destination.dart";
 import "package:wspace/features/splash/domain/use_cases/get_startup_destination_use_case.dart";
 import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
@@ -16,6 +20,9 @@ import "package:wspace/wspace_app.dart";
 class MockGetStartupDestinationUseCase extends Mock
     implements GetStartupDestinationUseCase {}
 
+class MockCompleteOnboardingUseCase extends Mock
+    implements CompleteOnboardingUseCase {}
+
 void main() {
   late MockGetStartupDestinationUseCase useCase;
 
@@ -24,6 +31,9 @@ void main() {
   setUp(() {
     useCase = MockGetStartupDestinationUseCase();
     getIt.registerFactory<SplashCubit>(() => SplashCubit(useCase));
+    getIt.registerFactory<OnboardingCubit>(
+      () => OnboardingCubit(MockCompleteOnboardingUseCase()),
+    );
   });
 
   tearDown(getIt.reset);
@@ -54,7 +64,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SplashScreen), findsNothing);
-    expect(find.text("التعريف بالتطبيق"), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+  });
+
+  testWidgets("opens the auth entry for a logged out user", (tester) async {
+    await pumpSplash(tester, StartupDestination.auth);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AuthEntryScreen), findsOneWidget);
   });
 
   testWidgets("opens home for a verified user", (tester) async {

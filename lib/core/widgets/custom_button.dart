@@ -11,6 +11,8 @@ class CustomButton extends StatelessWidget {
     this.width,
     this.height,
     this.color,
+    this.gradient,
+    this.borderColor,
     this.textColor,
     this.borderRadius,
     this.isLoading = false,
@@ -25,37 +27,69 @@ class CustomButton extends StatelessWidget {
   /// Button height. Default height when null.
   final double? height;
   final Color? color;
+
+  /// Painted instead of [color] when set.
+  final Gradient? gradient;
+
+  /// Draws An Outline When Set, For Secondary Buttons.
+  final Color? borderColor;
   final Color? textColor;
   final double? borderRadius;
 
   /// Shows a small indicator and disables the button while true.
   final bool isLoading;
 
+  static const double _disabledOpacity = 0.6;
+
   @override
   Widget build(BuildContext context) {
     final buttonColor = color ?? AppColors.primaryColor;
+    final foregroundColor = textColor ?? AppColors.white;
+    final radius = BorderRadius.circular(borderRadius ?? 14.r);
+    final hasGradient = gradient != null;
+    final isDisabled = isLoading || onPressed == null;
 
-    return MaterialButton(
+    final button = MaterialButton(
       onPressed: isLoading ? null : onPressed,
       minWidth: width ?? double.infinity,
       height: height ?? 50.h,
-      color: buttonColor,
-      disabledColor: buttonColor.withValues(alpha: 0.6),
+      color: hasGradient ? Colors.transparent : buttonColor,
+      disabledColor: hasGradient
+          ? Colors.transparent
+          : buttonColor.withValues(alpha: _disabledOpacity),
       elevation: 0,
       highlightElevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      disabledElevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius ?? 14.r),
+        borderRadius: radius,
+        side: borderColor == null
+            ? BorderSide.none
+            : BorderSide(color: borderColor!),
       ),
       child: isLoading
-          ? const CupertinoActivityIndicator(color: Colors.white)
+          ? CupertinoActivityIndicator(color: foregroundColor)
           : Text(
               text,
               style: TextStyle(
-                color: textColor ?? AppColors.white,
+                color: foregroundColor,
                 fontSize: 16.sp,
                 fontWeight: .bold,
               ),
             ),
+    );
+
+    if (!hasGradient) {
+      return button;
+    }
+
+    return Opacity(
+      opacity: isDisabled ? _disabledOpacity : 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: gradient, borderRadius: radius),
+        child: button,
+      ),
     );
   }
 }
