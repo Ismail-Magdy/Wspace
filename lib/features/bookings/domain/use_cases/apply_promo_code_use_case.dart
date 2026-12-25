@@ -50,6 +50,7 @@ class ApplyPromoCodeUseCase
     final minOrder = promo?.minOrderAmount;
     final message = switch (promo) {
       null => "كود الخصم غير صحيح",
+      PromoCode(isForAnotherUser: true) => "الكود ده خاص بحساب تاني",
       PromoCode(isActive: false) => "كود الخصم ده متوقف حالياً",
       _ when until != null && !until.isAfter(_clock()) =>
         "كود الخصم ده انتهت صلاحيته",

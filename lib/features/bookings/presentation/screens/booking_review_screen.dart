@@ -18,6 +18,7 @@ import "package:wspace/features/bookings/presentation/cubit/booking_review_cubit
 import "package:wspace/features/bookings/presentation/cubit/booking_review_state.dart";
 import "package:wspace/features/bookings/presentation/widgets/booking_labels.dart";
 import "package:wspace/features/bookings/presentation/widgets/booking_workspace_card.dart";
+import "package:wspace/features/bookings/presentation/widgets/complete_profile_dialog.dart";
 import "package:wspace/features/bookings/presentation/widgets/summary_card.dart";
 
 class BookingReviewScreen extends StatelessWidget {
@@ -28,6 +29,12 @@ class BookingReviewScreen extends StatelessWidget {
     BookingReviewState state,
   ) async {
     switch (state) {
+      case BookingReviewEditing(needsProfile: true):
+        final cubit = context.read<BookingReviewCubit>();
+        // Saved Data Lets The Same Booking Go Ahead Right Away
+        if (await completeProfileForBooking(context)) {
+          await cubit.confirm();
+        }
       case BookingReviewConfirmed(:final booking):
         // The Done Screen Replaces The Whole Booking Flow
         await context.pushNamedAndRemoveUntil(
@@ -69,7 +76,8 @@ class BookingReviewScreen extends StatelessWidget {
     return BlocConsumer<BookingReviewCubit, BookingReviewState>(
       listenWhen: (_, current) =>
           current is BookingReviewConfirmed ||
-          (current is BookingReviewEditing && current.submitError != null),
+          (current is BookingReviewEditing &&
+              (current.submitError != null || current.needsProfile)),
       listener: _onStateChange,
       builder: (context, state) {
         final draft = state.draft;

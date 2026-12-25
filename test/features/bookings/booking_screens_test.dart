@@ -66,11 +66,17 @@ void main() {
           getBooking,
           watchOccupancy,
           reschedule,
+          profileCheck(),
           clock: () => testNow,
         ),
       )
       ..registerFactoryParam<BookingReviewCubit, BookingDraft, void>(
-        (draft, _) => BookingReviewCubit(applyPromo, createBooking, draft),
+        (draft, _) => BookingReviewCubit(
+          applyPromo,
+          createBooking,
+          profileCheck(),
+          draft,
+        ),
       );
   });
 

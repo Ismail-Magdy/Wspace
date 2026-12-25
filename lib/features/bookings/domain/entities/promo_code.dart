@@ -12,8 +12,14 @@ class PromoCode extends Equatable {
     required this.maxUses,
     required this.usedCount,
     this.minOrderAmount,
+    this.id = "",
+    this.isForAnotherUser = false,
   });
 
+  final String id;
+
+  /// A Code Bought With Points Works Only For The User Who Bought It.
+  final bool isForAnotherUser;
   final String code;
   final bool isPercentage;
   final double value;
@@ -25,8 +31,12 @@ class PromoCode extends Equatable {
   final int usedCount;
   final double? minOrderAmount;
 
-  PromoDiscount get discount =>
-      PromoDiscount(code: code, isPercentage: isPercentage, value: value);
+  PromoDiscount get discount => PromoDiscount(
+    code: code,
+    isPercentage: isPercentage,
+    value: value,
+    promoId: id,
+  );
 
   @override
   List<Object?> get props => [
@@ -38,5 +48,7 @@ class PromoCode extends Equatable {
     maxUses,
     usedCount,
     minOrderAmount,
+    id,
+    isForAnotherUser,
   ];
 }

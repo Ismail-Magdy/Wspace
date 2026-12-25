@@ -33,6 +33,13 @@ abstract class AppAssets {
   static const String locationPin = "$svgsPath/booking/location.svg";
   static const String starIcon = "$svgsPath/booking/star.svg";
 
+  // Profile
+  static const String pointsRedeemed = "$imagesPath/profile/check_points.png";
+  static const String logoutIllustration = "$imagesPath/profile/logout.png";
+  static const String noVouchers = "$imagesPath/profile/no_code.png";
+  static const String helpIcon = "$svgsPath/profile/help.svg";
+  static const String penIcon = "$svgsPath/profile/pen.svg";
+
   // Splash
   static const String splashTopShape = "$imagesPath/splash/top-shape.svg";
   static const String splashBottomShape = "$imagesPath/splash/bottom-shape.svg";

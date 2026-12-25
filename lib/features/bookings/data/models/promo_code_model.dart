@@ -3,7 +3,16 @@ import "package:wspace/core/firebase/firestore_parsing.dart";
 import "package:wspace/features/bookings/domain/entities/promo_code.dart";
 
 abstract class PromoCodeModel {
-  static PromoCode fromMap(Map<String, dynamic> map) {
+  /// [currentUid] Decides Whether A Code Owned By One User Belongs To
+  /// Someone Else.
+  static PromoCode fromMap(
+    Map<String, dynamic> map, {
+    String id = "",
+    String? currentUid,
+  }) {
+    final owner = FirestoreParsing.string(
+      map[FirebaseConstants.fieldOwnerUserId],
+    );
     final minOrder = FirestoreParsing.number(
       map[FirebaseConstants.fieldMinOrderAmount],
     );
@@ -27,6 +36,8 @@ abstract class PromoCodeModel {
         map[FirebaseConstants.fieldUsedCount],
       ),
       minOrderAmount: minOrder > 0 ? minOrder : null,
+      id: id,
+      isForAnotherUser: owner.isNotEmpty && owner != currentUid,
     );
   }
 }

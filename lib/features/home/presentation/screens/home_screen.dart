@@ -17,7 +17,7 @@ import "package:wspace/features/home/domain/entities/workspace_category.dart";
 import "package:wspace/features/home/presentation/cubit/home_cubit.dart";
 import "package:wspace/features/home/presentation/cubit/home_state.dart";
 import "package:wspace/features/home/presentation/widgets/category_chips.dart";
-import "package:wspace/features/home/presentation/widgets/governorate_picker_sheet.dart";
+import "package:wspace/core/widgets/governorate_picker_sheet.dart";
 import "package:wspace/features/home/presentation/widgets/home_header.dart";
 import "package:wspace/features/home/presentation/widgets/home_search_bar.dart";
 import "package:wspace/features/home/presentation/widgets/home_skeleton_data.dart";
@@ -122,7 +122,10 @@ class _HomeContent extends StatelessWidget {
                     verticalSpace(24),
                     const SectionTitle(title: "نشاطك"),
                     verticalSpace(12),
-                    PointsCard(points: profile?.points ?? 0),
+                    PointsCard(
+                      points: profile?.points ?? 0,
+                      onTap: () => context.pushNamed(Routes.pointsScreen),
+                    ),
                     verticalSpace(24),
                     const SectionTitle(title: "أماكن قريبة منك"),
                     verticalSpace(12),

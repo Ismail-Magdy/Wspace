@@ -34,6 +34,30 @@ abstract class AppConstants {
   /// Points Policy Is Approved (PRD: Points Are P2).
   static const int pointsProgressTarget = 1000;
 
+  // Points Redemption. The Security Rules Accept Exactly These Tiers, Each
+  // Worth One Percent Off Per [pointsPerDiscountPercent] Points, So Change
+  // Both Together.
+  static const List<int> redemptionTiers = [100, 200, 300, 400];
+  static const int pointsPerDiscountPercent = 10;
+  static const int voucherValidityDays = 30;
+  static const String voucherCodePrefix = "WSP-";
+  static const int voucherCodeLength = 5;
+
+  /// No 0/O Or 1/I, So A Code Read Aloud Or Typed Is Not Mistaken.
+  static const String voucherCodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  static const int voucherCodeAttempts = 3;
+  static const int vouchersQueryLimit = 20;
+
+  /// Shown In "How To Earn Points" Until The Admin App Sets Its Own Value.
+  static const int defaultPointsPerCompletedBooking = 50;
+  static const int pointsPerReview = 20;
+  static const int pointsPerSocialFollow = 10;
+
+  // Profile
+  static const int maxNameLength = 100;
+  static const int avatarMaxSize = 512;
+  static const int avatarImageQuality = 80;
+
   // Booking
   /// Days Ahead A Booking Can Start, Counting Today.
   static const int bookingWindowDays = 30;

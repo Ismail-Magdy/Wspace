@@ -6,6 +6,7 @@ import "package:google_sign_in/google_sign_in.dart";
 import "package:internet_connection_checker_plus/internet_connection_checker_plus.dart";
 import "package:logger/logger.dart";
 import "package:shared_preferences/shared_preferences.dart";
+import "package:wspace/core/firebase/google_sign_in_client.dart";
 import "package:wspace/core/helpers/abstracts/network_info.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/session_helper.dart";
 import "package:wspace/core/helpers/shared_reference_helpers/shared_pref_helper.dart";
@@ -28,6 +29,7 @@ import "package:wspace/features/bookings/domain/entities/booking_draft.dart";
 import "package:wspace/features/bookings/domain/repositories/booking_repository.dart";
 import "package:wspace/features/bookings/domain/use_cases/apply_promo_code_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/cancel_booking_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/check_booking_profile_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/create_booking_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/get_booking_target_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/get_booking_use_case.dart";
@@ -73,6 +75,25 @@ import "package:wspace/features/onboarding/data/repositories/onboarding_reposito
 import "package:wspace/features/onboarding/domain/repositories/onboarding_repository.dart";
 import "package:wspace/features/onboarding/domain/use_cases/complete_onboarding_use_case.dart";
 import "package:wspace/features/onboarding/presentation/cubit/onboarding_cubit.dart";
+import "package:wspace/features/profile/data/data_sources/profile_local_data_source.dart";
+import "package:wspace/features/profile/data/data_sources/profile_remote_data_source.dart";
+import "package:wspace/features/profile/data/repositories/profile_repository_impl.dart";
+import "package:wspace/features/profile/domain/repositories/profile_repository.dart";
+import "package:wspace/features/profile/domain/use_cases/get_app_settings_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/log_out_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/redeem_points_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/send_password_reset_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/set_notifications_enabled_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/update_profile_photo_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/update_profile_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/watch_profile_use_case.dart";
+import "package:wspace/features/profile/domain/use_cases/watch_vouchers_use_case.dart";
+import "package:wspace/features/profile/presentation/cubit/app_settings_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/edit_profile_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/logout_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/points_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/profile_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/redeem_points_cubit.dart";
 import "package:wspace/features/splash/data/repositories/splash_repository_impl.dart";
 import "package:wspace/features/splash/domain/repositories/splash_repository.dart";
 import "package:wspace/features/splash/domain/use_cases/get_startup_destination_use_case.dart";
@@ -94,6 +115,9 @@ Future<void> setupDependencies() async {
   );
   getIt.registerLazySingleton<FirebaseStorage>(() => FirebaseStorage.instance);
   getIt.registerLazySingleton<GoogleSignIn>(() => GoogleSignIn.instance);
+  getIt.registerLazySingleton<GoogleSignInClient>(
+    () => GoogleSignInClient(getIt<GoogleSignIn>()),
+  );
 
   // Core External Services
   final sharedPreferences = await SharedPreferences.getInstance();
@@ -120,6 +144,7 @@ Future<void> setupDependencies() async {
   _setupWorkspaceDetails();
   _setupBookings();
   _setupFavorites();
+  _setupProfile();
 }
 
 void _setupAuth() {
@@ -127,7 +152,7 @@ void _setupAuth() {
     () => AuthRemoteDataSourceImpl(
       getIt<FirebaseAuth>(),
       getIt<FirebaseFirestore>(),
-      getIt<GoogleSignIn>(),
+      getIt<GoogleSignInClient>(),
     ),
   );
   getIt.registerLazySingleton<AuthRepository>(
@@ -337,6 +362,9 @@ void _setupBookings() {
   getIt.registerLazySingleton<WatchBookingUseCase>(
     () => WatchBookingUseCase(getIt<BookingRepository>()),
   );
+  getIt.registerLazySingleton<CheckBookingProfileUseCase>(
+    () => CheckBookingProfileUseCase(getIt<BookingRepository>()),
+  );
 
   getIt.registerFactory<BookingScheduleCubit>(
     () => BookingScheduleCubit(
@@ -344,6 +372,7 @@ void _setupBookings() {
       getIt<GetBookingUseCase>(),
       getIt<WatchRoomOccupancyUseCase>(),
       getIt<RescheduleBookingUseCase>(),
+      getIt<CheckBookingProfileUseCase>(),
     ),
   );
   getIt.registerFactory<MyBookingsCubit>(
@@ -360,6 +389,7 @@ void _setupBookings() {
     (draft, _) => BookingReviewCubit(
       getIt<ApplyPromoCodeUseCase>(),
       getIt<CreateBookingUseCase>(),
+      getIt<CheckBookingProfileUseCase>(),
       draft,
     ),
   );
@@ -410,4 +440,84 @@ void _setupFavorites() {
   getIt.registerFactory<FavoriteWorkspacesCubit>(
     () => FavoriteWorkspacesCubit(getIt<GetFavoriteWorkspacesUseCase>()),
   );
+}
+
+void _setupProfile() {
+  getIt.registerLazySingleton<ProfileRemoteDataSource>(
+    () => ProfileRemoteDataSourceImpl(
+      getIt<FirebaseFirestore>(),
+      getIt<FirebaseAuth>(),
+      getIt<FirebaseStorage>(),
+      getIt<GoogleSignInClient>(),
+    ),
+  );
+  getIt.registerLazySingleton<ProfileLocalDataSource>(
+    () => ProfileLocalDataSourceImpl(getIt<SharedPrefHelper>()),
+  );
+  getIt.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(
+      getIt<ProfileRemoteDataSource>(),
+      getIt<ProfileLocalDataSource>(),
+      getIt<NetworkInfo>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<WatchProfileUseCase>(
+    () => WatchProfileUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateProfileUseCase>(
+    () => UpdateProfileUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateProfilePhotoUseCase>(
+    () => UpdateProfilePhotoUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<SetNotificationsEnabledUseCase>(
+    () => SetNotificationsEnabledUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<SendPasswordResetUseCase>(
+    () => SendPasswordResetUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<GetAppSettingsUseCase>(
+    () => GetAppSettingsUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<WatchVouchersUseCase>(
+    () => WatchVouchersUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<RedeemPointsUseCase>(
+    () => RedeemPointsUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<LogOutUseCase>(
+    () => LogOutUseCase(getIt<ProfileRepository>()),
+  );
+
+  getIt.registerFactory<ProfileCubit>(
+    () => ProfileCubit(
+      getIt<WatchProfileUseCase>(),
+      getIt<UpdateProfilePhotoUseCase>(),
+      getIt<SetNotificationsEnabledUseCase>(),
+      getIt<SendPasswordResetUseCase>(),
+    ),
+  );
+  getIt.registerFactory<AppSettingsCubit>(
+    () => AppSettingsCubit(getIt<GetAppSettingsUseCase>()),
+  );
+  getIt.registerFactory<EditProfileCubit>(
+    () => EditProfileCubit(
+      getIt<WatchProfileUseCase>(),
+      getIt<UpdateProfileUseCase>(),
+    ),
+  );
+  getIt.registerFactory<PointsCubit>(
+    () => PointsCubit(
+      getIt<WatchProfileUseCase>(),
+      getIt<WatchVouchersUseCase>(),
+    ),
+  );
+  getIt.registerFactory<RedeemPointsCubit>(
+    () => RedeemPointsCubit(
+      getIt<WatchProfileUseCase>(),
+      getIt<RedeemPointsUseCase>(),
+    ),
+  );
+  getIt.registerFactory<LogoutCubit>(() => LogoutCubit(getIt<LogOutUseCase>()));
 }

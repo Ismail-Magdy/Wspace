@@ -6,6 +6,7 @@ import "package:wspace/core/firebase/failure.dart";
 import "package:wspace/core/firebase/firebase_constants.dart";
 import "package:wspace/core/firebase/firestore_parsing.dart";
 import "package:wspace/core/helpers/constants/app_constants.dart";
+import "package:wspace/core/helpers/constants/profile_requirements.dart";
 import "package:wspace/core/helpers/extensions/date_time_extension.dart";
 import "package:wspace/features/bookings/data/models/booking_model.dart";
 import "package:wspace/features/bookings/data/models/booking_target_model.dart";
@@ -16,6 +17,7 @@ import "package:wspace/features/bookings/domain/entities/booking_schedule.dart";
 import "package:wspace/features/bookings/domain/entities/booking_status.dart";
 import "package:wspace/features/bookings/domain/entities/booking_target.dart";
 import "package:wspace/features/bookings/domain/entities/promo_code.dart";
+import "package:wspace/features/bookings/domain/use_cases/check_booking_profile_use_case.dart";
 
 abstract class BookingRemoteDataSource {
   Future<BookingTarget> fetchTarget(String workspaceId, String roomId);
@@ -25,6 +27,8 @@ abstract class BookingRemoteDataSource {
     String roomId,
     DateTime date,
   );
+
+  Future<bool> isProfileComplete();
 
   Future<PromoCode?> findPromoCode(String normalizedCode);
 
@@ -58,6 +62,11 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
   final FirebaseAuth _auth;
   final Random _random;
   final DateTime Function() _clock;
+
+  static const ValidationFailure _promoInvalid = ValidationFailure(
+    "كود الخصم مبقاش صالح، شيله وكمّل الحجز",
+    code: "promo-invalid",
+  );
 
   static const ConflictFailure _slotTaken = ConflictFailure(
     "الميعاد ده لسه متحجز، اختار ميعاد تاني",
@@ -135,15 +144,37 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
         .where(FirebaseConstants.fieldCode, isEqualTo: normalizedCode)
         .limit(1)
         .get();
-    return snapshot.docs.isEmpty
-        ? null
-        : PromoCodeModel.fromMap(snapshot.docs.first.data());
+    if (snapshot.docs.isEmpty) {
+      return null;
+    }
+    final doc = snapshot.docs.first;
+    return PromoCodeModel.fromMap(
+      doc.data(),
+      id: doc.id,
+      currentUid: _auth.currentUser?.uid,
+    );
   }
+
+  @override
+  Future<bool> isProfileComplete() async =>
+      _isComplete(await _contactOf(_user));
+
+  static bool _isComplete(_Contact contact) => ProfileRequirements.isComplete(
+    name: contact.name,
+    phone: contact.phone,
+    governorate: contact.governorate,
+  );
 
   @override
   Future<Booking> createBooking(BookingDraft draft) async {
     final user = _user;
     final contact = await _contactOf(user);
+    if (!_isComplete(contact)) {
+      throw const ValidationFailure(
+        "كمّل بياناتك الأساسية الأول عشان تقدر تحجز",
+        code: CheckBookingProfileUseCase.incompleteProfileCode,
+      );
+    }
 
     // A Taken Code Belongs To Someone Else, So Reading It Is Denied
     for (var attempt = 1; ; attempt++) {
@@ -181,7 +212,7 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     String code,
     BookingDraft draft,
     String userId,
-    ({String name, String email, String phone}) contact,
+    _Contact contact,
   ) async {
     final target = draft.target;
     final schedule = draft.schedule;
@@ -211,6 +242,14 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     if (slots.any((slot) => _holders(slot.data()).length >= target.seatLimit)) {
       throw _slotTaken;
     }
+    final promoId = draft.promo?.promoId ?? "";
+    final promoRef = promoId.isEmpty
+        ? null
+        : _firestore
+              .collection(FirebaseConstants.promoCodesCollection)
+              .doc(promoId);
+    final promo = promoRef == null ? null : await transaction.get(promoRef);
+    final promoUpdate = promo == null ? null : _promoUse(promo, userId, code);
 
     transaction.set(
       bookingRef,
@@ -226,6 +265,41 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     for (var i = 0; i < slots.length; i++) {
       _joinSlot(transaction, slots[i], code, schedule, schedule.hours[i]);
     }
+    if (promoRef != null && promoUpdate != null) {
+      transaction.update(promoRef, promoUpdate);
+    }
+  }
+
+  /// Checks The Promo Code Again Inside The Transaction And Counts This
+  /// Use, Turning A Code Off Once Its Uses Run Out.
+  Map<String, dynamic> _promoUse(
+    DocumentSnapshot<Map<String, dynamic>> promo,
+    String userId,
+    String bookingCode,
+  ) {
+    final data = promo.data();
+    if (data == null) {
+      throw _promoInvalid;
+    }
+    final model = PromoCodeModel.fromMap(
+      data,
+      id: promo.id,
+      currentUid: userId,
+    );
+    final until = model.validUntil;
+    final used = model.usedCount + 1;
+    final hasLimit = model.maxUses > 0;
+    if (!model.isActive ||
+        model.isForAnotherUser ||
+        (until != null && !until.isAfter(_clock())) ||
+        (hasLimit && used > model.maxUses)) {
+      throw _promoInvalid;
+    }
+    return {
+      FirebaseConstants.fieldUsedCount: used,
+      FirebaseConstants.fieldIsActive: !hasLimit || used < model.maxUses,
+      FirebaseConstants.fieldLastUsedBookingId: bookingCode,
+    };
   }
 
   @override
@@ -416,9 +490,7 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     return "${AppConstants.bookingCodePrefix}$number";
   }
 
-  Future<({String name, String email, String phone})> _contactOf(
-    User user,
-  ) async {
+  Future<_Contact> _contactOf(User user) async {
     final doc = await _firestore
         .collection(FirebaseConstants.usersCollection)
         .doc(user.uid)
@@ -429,9 +501,19 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
       name: name.isNotEmpty ? name : (user.displayName ?? ""),
       email: user.email ?? "",
       phone: FirestoreParsing.string(data[FirebaseConstants.fieldPhone]),
+      governorate: FirestoreParsing.string(
+        data[FirebaseConstants.fieldGovernorate],
+      ),
     );
   }
 }
+
+typedef _Contact = ({
+  String name,
+  String email,
+  String phone,
+  String governorate,
+});
 
 class _CodeTaken implements Exception {
   const _CodeTaken();

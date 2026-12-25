@@ -19,6 +19,10 @@ abstract class BookingRepository {
     required DateTime date,
   });
 
+  /// Whether The User's Name, Phone, And Governorate Are Set, Which A
+  /// Booking Needs.
+  Future<AppResult<bool>> isProfileComplete();
+
   /// Null When No Promo Code Has This Text.
   Future<AppResult<PromoCode?>> findPromoCode(String code);
 

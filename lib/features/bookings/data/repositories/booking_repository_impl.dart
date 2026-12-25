@@ -37,6 +37,10 @@ class BookingRepositoryImpl implements BookingRepository {
   }) => _wrap(_remoteDataSource.watchOccupancy(workspaceId, roomId, date));
 
   @override
+  Future<AppResult<bool>> isProfileComplete() =>
+      _guard(_remoteDataSource.isProfileComplete);
+
+  @override
   Future<AppResult<PromoCode?>> findPromoCode(String code) =>
       _guard(() => _remoteDataSource.findPromoCode(code), needsNetwork: true);
 

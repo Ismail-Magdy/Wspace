@@ -15,4 +15,10 @@ abstract class Routes {
   static const String bookingReviewScreen = "bookingReviewScreen";
   static const String bookingDoneScreen = "bookingDoneScreen";
   static const String bookingDetailsScreen = "bookingDetailsScreen";
+  static const String personalInfoScreen = "personalInfoScreen";
+  static const String editProfileScreen = "editProfileScreen";
+  static const String pointsScreen = "pointsScreen";
+  static const String redeemPointsScreen = "redeemPointsScreen";
+  static const String redeemSuccessScreen = "redeemSuccessScreen";
+  static const String logoutScreen = "logoutScreen";
 }

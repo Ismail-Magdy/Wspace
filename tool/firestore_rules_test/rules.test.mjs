@@ -1,6 +1,6 @@
 // Checks firestore.rules Against The Firestore Emulator: Double Booking,
 // Seat Limits, Price Tampering, Skipped Locks, Reschedule, Cancel, Privacy,
-// Favorites.
+// Profiles, Points Redemption, Promo Use, Favorites.
 // Run From This Folder: npm install && npm test (Needs Java 21+).
 import { readFileSync } from "node:fs";
 import {
@@ -43,6 +43,9 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   });
   await setDoc(doc(db, "promo_codes/p1"), { code: "SAVE10", isActive: true });
   await setDoc(doc(db, "promo_codes/p2"), { code: "SAVE20", isActive: true });
+  await setDoc(doc(db, "users/alice"), { uid: "alice", name: "Alice", email: "a@x.com", phone: null, photoUrl: null, points: 250, createdAt: Timestamp.now() });
+  await setDoc(doc(db, "users/bob"), { uid: "bob", name: "Bob", email: "b@x.com", phone: null, photoUrl: null, points: 50, createdAt: Timestamp.now() });
+  await setDoc(doc(db, "app_settings/global"), { supportPhone: "0100", pointsPerCompletedBooking: 50 });
 });
 
 const alice = env.authenticatedContext("alice", { email: "a@x.com" }).firestore();
@@ -75,8 +78,9 @@ async function slotState(room, id) {
 }
 
 // Writes A Booking And Joins Its Slots, Like The App's Transaction
-async function book(db, data, { skipSlots = [] } = {}) {
+async function book(db, data, { skipSlots = [], extra } = {}) {
   const batch = writeBatch(db);
+  if (extra) extra(batch);
   batch.set(doc(db, `bookings/${data.bookingCode}`), data);
   for (let i = 0; i < data.slotIds.length; i++) {
     if (skipSlots.includes(i)) continue;
@@ -145,6 +149,55 @@ await check("cannot remove someone else's hold", writeBatch(carol).update(doc(ca
 
 await check("promo single-result query ok", getDocs(query(collection(carol, "promo_codes"), where("code", "==", "SAVE10"), limit(1))), true);
 await check("promo bulk query denied", getDocs(query(collection(carol, "promo_codes"), limit(10))), false);
+
+// Profile
+await check("alice edits her profile", setDoc(doc(alice, "users/alice"), { name: "Alice M", phone: "01012345678", governorate: "القاهرة", notificationsEnabled: false, updatedAt: serverTimestamp() }, { merge: true }), true);
+await check("alice cannot raise her points", setDoc(doc(alice, "users/alice"), { points: 9999 }, { merge: true }), false);
+await check("alice cannot change her email", setDoc(doc(alice, "users/alice"), { email: "z@x.com" }, { merge: true }), false);
+await check("bob cannot edit alice", setDoc(doc(bob, "users/alice"), { name: "Hacked" }, { merge: true }), false);
+await check("anyone reads app settings", getDoc(doc(bob, "app_settings/global")), true);
+await check("users cannot write app settings", setDoc(doc(bob, "app_settings/global"), { supportPhone: "x" }), false);
+
+// Points Redemption
+function voucher(uid, code, points, extra = {}) {
+  return {
+    id: code, code, discountType: "percentage", discountValue: points / 10, maxUses: 1, usedCount: 0,
+    isActive: true, source: "points_redemption", ownerUserId: uid, ownerUserName: "N", pointsSpent: points,
+    validUntil: Timestamp.fromMillis(Date.now() + 30 * 24 * HOUR), createdAt: serverTimestamp(), ...extra,
+  };
+}
+function redeem(db, uid, code, points, { charged = points, extra = {}, skipUser = false } = {}) {
+  const batch = writeBatch(db);
+  batch.set(doc(db, `promo_codes/${code}`), voucher(uid, code, points, extra));
+  if (!skipUser) {
+    batch.update(doc(db, `users/${uid}`), { points: (uid === "alice" ? 250 : 50) - charged, lastRedeemedCode: code });
+  }
+  batch.set(doc(db, `users/${uid}/points_transactions/${code}`), { type: "redeem", amount: -charged, code, description: "d", createdAt: serverTimestamp() });
+  return batch.commit();
+}
+await check("redeem charging less than the tier denied", redeem(alice, "alice", "WSP-AAAA1", 200, { charged: 100 }), false);
+await check("free code without spending points denied", redeem(alice, "alice", "WSP-AAAA2", 100, { skipUser: true }), false);
+await check("tier outside the list denied", redeem(alice, "alice", "WSP-AAAA3", 150), false);
+await check("redeem beyond the balance denied", redeem(bob, "bob", "WSP-BBBB1", 100), false);
+await check("code for another owner denied", redeem(alice, "alice", "WSP-AAAA4", 100, { extra: { ownerUserId: "bob" } }), false);
+await check("validity over 31 days denied", redeem(alice, "alice", "WSP-AAAA5", 100, { extra: { validUntil: Timestamp.fromMillis(Date.now() + 40 * 24 * HOUR) } }), false);
+await check("alice redeems 200 points for 20%", redeem(alice, "alice", "WSP-ABCDE", 200), true);
+await check("alice lists her codes", getDocs(query(collection(alice, "promo_codes"), where("ownerUserId", "==", "alice"), limit(20))), true);
+await check("bob cannot list alice codes", getDocs(query(collection(bob, "promo_codes"), where("ownerUserId", "==", "alice"), limit(20))), false);
+await check("bob cannot read alice code", getDoc(doc(bob, "promo_codes/WSP-ABCDE")), false);
+await check("alice reads her points history", getDoc(doc(alice, "users/alice/points_transactions/WSP-ABCDE")), true);
+await check("missing promo id readable", getDoc(doc(bob, "promo_codes/WSP-ZZZZZ")), true);
+
+// Promo Use Counted With The Booking (8 Hours, Near The Lookup Limit)
+function useCode(db, promoId, bookingCode, used, active) {
+  return (batch) => batch.update(doc(db, `promo_codes/${promoId}`), { usedCount: used, isActive: active, lastUsedBookingId: bookingCode });
+}
+const promoBooking = (uid, email, code, start) => booking(uid, email, code, "private", start, 8, 50, { promoCode: "WSP-ABCDE", discountAmount: 80, finalPrice: 320 });
+await check("bob cannot use alice's code", book(bob, promoBooking("bob", "b@x.com", "WSP-30001", base + 60 * HOUR), { extra: useCode(bob, "WSP-ABCDE", "WSP-30001", 1, false) }), false);
+await check("use without a matching booking denied", writeBatch(alice).update(doc(alice, "promo_codes/WSP-ABCDE"), { usedCount: 1, isActive: false, lastUsedBookingId: "WSP-10001" }).commit(), false);
+await check("alice books 8h with her code and uses it up", book(alice, promoBooking("alice", "a@x.com", "WSP-30002", base + 40 * HOUR), { extra: useCode(alice, "WSP-ABCDE", "WSP-30002", 1, false) }), true);
+await check("a used-up code cannot be counted again", book(alice, promoBooking("alice", "a@x.com", "WSP-30003", base + 80 * HOUR), { extra: useCode(alice, "WSP-ABCDE", "WSP-30003", 2, false) }), false);
+await check("an admin code counts a use with a booking", book(carol, booking("carol", "c@x.com", "WSP-30004", "private", base + 100 * HOUR, 1, 50, { promoCode: "SAVE20", discountAmount: 10, finalPrice: 40 }), { extra: useCode(carol, "p2", "WSP-30004", 1, true) }), true);
 
 // Favorites
 await check("alice adds a favorite", setDoc(doc(alice, "users/alice/favorites/w1"), { workspaceId: "w1", createdAt: serverTimestamp() }), true);
