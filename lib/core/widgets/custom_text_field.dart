@@ -48,6 +48,15 @@ class CustomTextFormField extends StatefulWidget {
   /// Controls auto validation behavior.
   final AutovalidateMode autovalidateMode;
 
+  /// Keyboard Action Button, Such As Search.
+  final TextInputAction? textInputAction;
+
+  /// Called When The Keyboard Action Button Is Pressed.
+  final void Function(String)? onFieldSubmitted;
+
+  final FocusNode? focusNode;
+  final bool autofocus;
+
   const CustomTextFormField({
     super.key,
     required this.controller,
@@ -60,6 +69,10 @@ class CustomTextFormField extends StatefulWidget {
     this.maxLength,
     this.inputFormatters,
     this.autovalidateMode = .onUserInteraction,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.focusNode,
+    this.autofocus = false,
   });
 
   @override
@@ -179,6 +192,10 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
 
       /// Triggered whenever the user types.
       onChanged: widget.onChanged,
+      onFieldSubmitted: widget.onFieldSubmitted,
+      textInputAction: widget.textInputAction,
+      focusNode: widget.focusNode,
+      autofocus: widget.autofocus,
 
       /// Keyboard type configuration.
       keyboardType: _getKeyboardType(),

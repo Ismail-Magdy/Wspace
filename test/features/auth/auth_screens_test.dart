@@ -20,6 +20,8 @@ import "package:wspace/features/auth/presentation/screens/login_screen.dart";
 import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/wspace_app.dart";
 
+import "../../helpers/home_cubit_stub.dart";
+
 class MockSignInWithEmail extends Mock implements SignInWithEmailUseCase {}
 
 class MockSignUpWithEmail extends Mock implements SignUpWithEmailUseCase {}
@@ -51,6 +53,7 @@ void main() {
     final signInWithGoogle = MockSignInWithGoogle();
     when(() => signOut(any())).thenAnswer((_) async => const AppSuccess(null));
 
+    registerStubHomeCubit();
     getIt
       ..registerFactory<SignInCubit>(
         () => SignInCubit(signInWithEmail, signInWithGoogle),

@@ -54,9 +54,11 @@ flutter:
     - assets/images/auth/
     - assets/images/splash/
     - assets/images/on_boarding/
+    - assets/images/home/
     - assets/icons/
     - assets/svgs/auth/
     - assets/svgs/root/
+    - assets/svgs/home/
     - assets/lotties/
 
   fonts:

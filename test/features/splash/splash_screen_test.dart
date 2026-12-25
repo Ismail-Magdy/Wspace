@@ -18,6 +18,8 @@ import "package:wspace/features/splash/presentation/screens/splash_screen.dart";
 import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/wspace_app.dart";
 
+import "../../helpers/home_cubit_stub.dart";
+
 class MockGetStartupDestinationUseCase extends Mock
     implements GetStartupDestinationUseCase {}
 
@@ -31,6 +33,7 @@ void main() {
 
   setUp(() {
     useCase = MockGetStartupDestinationUseCase();
+    registerStubHomeCubit();
     getIt.registerFactory<SplashCubit>(() => SplashCubit(useCase));
     getIt.registerFactory<OnboardingCubit>(
       () => OnboardingCubit(MockCompleteOnboardingUseCase()),

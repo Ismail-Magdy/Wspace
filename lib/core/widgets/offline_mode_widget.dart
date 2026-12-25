@@ -1,60 +1,61 @@
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:wspace/core/helpers/constants/app_assets.dart";
 import "package:wspace/core/helpers/spacing/spacing.dart";
 import "package:wspace/core/theming/app_colors.dart";
+import "package:wspace/core/theming/app_fonts.dart";
+import "package:wspace/core/widgets/custom_button.dart";
 
-/// Shown when the internet connection is lost.
+/// Shown When The Internet Connection Is Lost.
 class OfflineModeWidget extends StatelessWidget {
-  const OfflineModeWidget({super.key});
+  const OfflineModeWidget({super.key, this.onRetry});
+
+  /// Shows The Retry Button When Provided.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.scaffoldBackground,
       body: SafeArea(
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: .symmetric(horizontal: 32.w),
             child: Column(
-              mainAxisAlignment: .center,
-              crossAxisAlignment: .center,
+              mainAxisSize: .min,
               children: [
-                // Placeholder Until The App Animation Is Added
-                // Lottie.asset(
-                //   "assets/lottie/offline_mode.json",
-                //   height: 250.h,
-                //   fit: .contain,
-                // ),
-                Icon(
-                  Icons.wifi_off_rounded,
-                  size: 100.sp,
-                  color: AppColors.primaryColor,
+                Image.asset(
+                  AppAssets.noInternet,
+                  width: 220.w,
+                  fit: .contain,
+                  excludeFromSemantics: true,
                 ),
                 //
-                verticalSpace(30),
+                verticalSpace(28),
                 //
                 Text(
-                  "لا يوجد اتصال بالإنترنت",
+                  "إنت أوفلاين دلوقتي !",
                   textAlign: .center,
-                  style: TextStyle(
-                    fontSize: 22.sp,
-                    fontWeight: .bold,
-                    color: Colors.black,
-                  ),
+                  style: AppFonts.titleLarge,
                 ),
                 //
-                verticalSpace(12),
+                verticalSpace(10),
                 //
                 Text(
-                  "يبدو أنك غير متصل بالشبكة.\nيرجى التحقق من اتصالك والمحاولة مرة أخرى",
+                  "اتأكد إن الواي فاي أو باقة النت شغالة،\nوبعدين جرّب تاني",
                   textAlign: .center,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: .w500,
-                    color: Colors.grey[600],
-                    height: 1.5.h,
-                  ),
+                  style: AppFonts.bodyMedium.copyWith(height: 1.6),
                 ),
+                if (onRetry != null) ...[
+                  verticalSpace(28),
+                  CustomButton(
+                    text: "حاول تاني",
+                    onPressed: onRetry,
+                    gradient: AppColors.primaryGradient,
+                    height: 46.h,
+                    borderRadius: 10.r,
+                  ),
+                ],
               ],
             ),
           ),

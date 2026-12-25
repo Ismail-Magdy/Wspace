@@ -1,7 +1,8 @@
 abstract class FirebaseConstants {
   // Collections
   static const String usersCollection = "users";
-  static const String spacesCollection = "spaces";
+  static const String workspacesCollection = "workspaces";
+  static const String bannersCollection = "banners";
   static const String roomsCollection = "rooms";
   static const String bookingsCollection = "bookings";
   static const String offersCollection = "offers";
@@ -12,7 +13,7 @@ abstract class FirebaseConstants {
 
   // Storage Paths
   static const String userAvatarsPath = "users/avatars";
-  static const String spaceImagesPath = "spaces/images";
+  static const String workspaceImagesPath = "workspaces/images";
   static const String roomImagesPath = "rooms/images";
 
   // Common Document Fields
@@ -29,4 +30,23 @@ abstract class FirebaseConstants {
   static const String fieldPhone = "phone";
   static const String fieldPhotoUrl = "photoUrl";
   static const String fieldPoints = "points";
+
+  // Workspace Document Fields
+  static const String fieldGovernorate = "governorate";
+  static const String fieldCity = "city";
+  static const String fieldAddress = "address";
+  static const String fieldLogoUrl = "logoUrl";
+  static const String fieldGalleryUrls = "galleryUrls";
+  static const String fieldMinHourlyPrice = "minHourlyPrice";
+  static const String fieldRating = "rating";
+
+  /// Distinct Room Types Of The Active Rooms ("shared", "private",
+  /// "meeting"). The Admin App Keeps It In Sync Like [fieldMinHourlyPrice].
+  static const String fieldRoomTypes = "roomTypes";
+
+  // Banner Document Fields
+  static const String fieldImageUrl = "imageUrl";
+  static const String fieldLinkedWorkspaceId = "linkedWorkspaceId";
+  static const String fieldLinkedWorkspaceName = "linkedWorkspaceName";
+  static const String fieldValidUntil = "validUntil";
 }
