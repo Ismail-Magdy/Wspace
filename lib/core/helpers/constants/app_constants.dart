@@ -13,6 +13,10 @@ abstract class AppConstants {
   static const Duration verificationResendCooldown = Duration(seconds: 60);
 
   static const int minPasswordLength = 8;
+
+  /// Space Scrolling Content Leaves At The Bottom So It Clears The Floating
+  /// Navigation Bar.
+  static const double floatingNavBarClearance = 110;
   static const int phoneNumberLength = 11;
 
   static const double defaultPadding = 16.0;

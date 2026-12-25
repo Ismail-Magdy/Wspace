@@ -59,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
     switch (state) {
       case SignInSuccess():
         context.pushNamedAndRemoveUntil(
-          Routes.homeScreen,
+          Routes.rootScreen,
           predicate: (_) => false,
         );
       case SignInEmailNotVerified():

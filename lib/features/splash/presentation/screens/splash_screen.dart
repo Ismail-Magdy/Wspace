@@ -70,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen>
     return switch (destination) {
       .onboarding => Routes.onBoardingScreen,
       .auth => Routes.authEntryScreen,
-      .home => Routes.homeScreen,
+      .home => Routes.rootScreen,
     };
   }
 

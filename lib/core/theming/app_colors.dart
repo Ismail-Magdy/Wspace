@@ -28,4 +28,11 @@ abstract class AppColors {
     end: Alignment.centerRight,
     colors: [primaryColor, accentColor],
   );
+
+  /// Purple, Blue, Then Cyan Across The Floating Navigation Bar.
+  static const LinearGradient navigationGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [primaryColor, secondaryColor, accentColor],
+  );
 }

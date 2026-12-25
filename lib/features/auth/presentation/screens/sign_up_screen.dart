@@ -98,7 +98,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         );
       case SignUpGoogleSuccess():
         context.pushNamedAndRemoveUntil(
-          Routes.homeScreen,
+          Routes.rootScreen,
           predicate: (_) => false,
         );
       case SignUpFailure(:final message):
