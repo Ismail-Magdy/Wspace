@@ -1,6 +1,6 @@
 import "package:wspace/features/home/domain/entities/home_profile.dart";
 import "package:wspace/features/home/domain/entities/promo_banner.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 
 /// Stand-In Content Shaped Like The Real Screen, Shown Only Under
 /// Skeletonizer While Loading. Never Reaches Domain Or Data.

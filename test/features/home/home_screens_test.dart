@@ -61,6 +61,7 @@ void main() {
         appRouter: AppRouter(),
         initialRoute: Routes.rootScreen,
         showConnectivityOverlay: false,
+        trackFavorites: false,
       ),
     );
     await tester.pump();
@@ -150,6 +151,7 @@ void main() {
           appRouter: AppRouter(),
           initialRoute: Routes.searchScreen,
           showConnectivityOverlay: false,
+          trackFavorites: false,
         ),
       );
       await tester.pumpAndSettle();

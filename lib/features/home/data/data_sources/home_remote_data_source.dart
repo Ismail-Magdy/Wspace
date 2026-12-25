@@ -5,7 +5,7 @@ import "package:wspace/core/firebase/firebase_constants.dart";
 import "package:wspace/core/helpers/constants/app_constants.dart";
 import "package:wspace/core/firebase/firestore_parsing.dart";
 import "package:wspace/features/home/data/models/promo_banner_model.dart";
-import "package:wspace/features/home/data/models/workspace_model.dart";
+import "package:wspace/core/firebase/workspace_model.dart";
 import "package:wspace/features/home/domain/entities/home_profile.dart";
 
 abstract class HomeRemoteDataSource {

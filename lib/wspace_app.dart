@@ -6,6 +6,8 @@ import "package:wspace/core/helpers/constants/app_constants.dart";
 import "package:wspace/core/routing/app_router.dart";
 import "package:wspace/features/connectivity/presentation/cubit/connectivity_cubit.dart";
 import "package:wspace/features/connectivity/presentation/widgets/connectivity_overlay.dart";
+import "package:wspace/features/favorites/presentation/cubit/favorites_cubit.dart";
+import "package:wspace/features/favorites/presentation/widgets/favorites_scope.dart";
 
 class WspaceApp extends StatelessWidget {
   const WspaceApp({
@@ -13,6 +15,7 @@ class WspaceApp extends StatelessWidget {
     required this.appRouter,
     required this.initialRoute,
     this.showConnectivityOverlay = true,
+    this.trackFavorites = true,
   });
 
   final AppRouter appRouter;
@@ -20,6 +23,10 @@ class WspaceApp extends StatelessWidget {
 
   /// Turned Off In Widget Tests, Which Have No Network To Watch.
   final bool showConnectivityOverlay;
+
+  /// Turned Off In Widget Tests That Do Not Sign In. Favorites Live Above
+  /// The Navigator So Every Screen Shares The Same Hearts.
+  final bool trackFavorites;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +44,14 @@ class WspaceApp extends StatelessWidget {
             onGenerateRoute: appRouter.onGenerateRoute,
             initialRoute: initialRoute,
             builder: (context, widget) {
-              final screen = widget ?? const SizedBox.shrink();
+              var screen = widget ?? const SizedBox.shrink();
+              if (trackFavorites) {
+                screen = BlocProvider<FavoritesCubit>(
+                  lazy: false,
+                  create: (_) => getIt<FavoritesCubit>()..start(),
+                  child: FavoritesScope(child: screen),
+                );
+              }
               return Directionality(
                 textDirection: .rtl,
                 // Above The Navigator, So It Also Covers Dialogs

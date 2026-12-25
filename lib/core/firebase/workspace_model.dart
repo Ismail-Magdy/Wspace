@@ -1,6 +1,6 @@
 import "package:wspace/core/firebase/firebase_constants.dart";
 import "package:wspace/core/firebase/firestore_parsing.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 
 class WorkspaceModel extends Workspace {
   const WorkspaceModel({

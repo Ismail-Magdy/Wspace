@@ -38,6 +38,7 @@ void main() {
         appRouter: _RootTestRouter(),
         initialRoute: Routes.rootScreen,
         showConnectivityOverlay: false,
+        trackFavorites: false,
       ),
     );
     await tester.pumpAndSettle();
@@ -96,6 +97,7 @@ class _RootTestRouter extends AppRouter {
       builder: (_) => const RootScreen(
         homeTab: _CounterTab(),
         bookingsTab: Center(child: Text("حجوزاتي")),
+        favoritesTab: Center(child: Text("المساحات المفضلة")),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 
 Workspace workspace({
   required String id,

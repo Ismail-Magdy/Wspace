@@ -5,10 +5,10 @@ import "package:wspace/core/helpers/spacing/spacing.dart";
 import "package:wspace/core/theming/app_colors.dart";
 import "package:wspace/core/theming/app_fonts.dart";
 import "package:wspace/core/widgets/empty_state_widget.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 import "package:wspace/features/home/domain/entities/workspace_category.dart";
 import "package:wspace/features/home/presentation/widgets/category_chips.dart";
-import "package:wspace/features/home/presentation/widgets/workspace_card.dart";
+import "package:wspace/core/widgets/workspace_card.dart";
 
 /// The Active Query Or City With A Clear Button, A Category Filter, And The
 /// Matching Workspaces.

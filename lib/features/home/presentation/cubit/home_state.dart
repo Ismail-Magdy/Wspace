@@ -1,6 +1,6 @@
 import "package:wspace/features/home/domain/entities/home_profile.dart";
 import "package:wspace/features/home/domain/entities/promo_banner.dart";
-import "package:wspace/features/home/domain/entities/workspace.dart";
+import "package:wspace/core/firebase/workspace.dart";
 import "package:wspace/features/home/domain/entities/workspace_category.dart";
 import "package:wspace/features/home/domain/workspace_filter.dart";
 

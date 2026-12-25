@@ -79,6 +79,7 @@ void main() {
         appRouter: AppRouter(),
         initialRoute: route,
         showConnectivityOverlay: false,
+        trackFavorites: false,
       ),
     );
     await tester.pumpAndSettle();

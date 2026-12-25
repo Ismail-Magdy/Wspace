@@ -43,6 +43,7 @@ void main() {
         appRouter: AppRouter(),
         initialRoute: Routes.authEntryScreen,
         showConnectivityOverlay: false,
+        trackFavorites: false,
       ),
     );
     await tester.pumpAndSettle();
