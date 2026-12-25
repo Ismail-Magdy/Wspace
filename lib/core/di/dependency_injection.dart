@@ -22,6 +22,25 @@ import "package:wspace/features/auth/presentation/cubit/email_verification_cubit
 import "package:wspace/features/auth/presentation/cubit/forgot_password_cubit.dart";
 import "package:wspace/features/auth/presentation/cubit/sign_in_cubit.dart";
 import "package:wspace/features/auth/presentation/cubit/sign_up_cubit.dart";
+import "package:wspace/features/bookings/data/data_sources/booking_remote_data_source.dart";
+import "package:wspace/features/bookings/data/repositories/booking_repository_impl.dart";
+import "package:wspace/features/bookings/domain/entities/booking_draft.dart";
+import "package:wspace/features/bookings/domain/repositories/booking_repository.dart";
+import "package:wspace/features/bookings/domain/use_cases/apply_promo_code_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/cancel_booking_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/create_booking_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/get_booking_target_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/get_booking_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/reschedule_booking_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/watch_booking_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/watch_my_bookings_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/watch_room_occupancy_use_case.dart";
+import "package:wspace/features/bookings/presentation/cubit/booking_review_cubit.dart";
+import "package:wspace/features/bookings/presentation/cubit/booking_schedule_cubit.dart";
+import "package:wspace/features/connectivity/data/repositories/connectivity_repository_impl.dart";
+import "package:wspace/features/connectivity/domain/repositories/connectivity_repository.dart";
+import "package:wspace/features/connectivity/domain/use_cases/watch_connection_use_case.dart";
+import "package:wspace/features/connectivity/presentation/cubit/connectivity_cubit.dart";
 import "package:wspace/features/home/data/data_sources/home_remote_data_source.dart";
 import "package:wspace/features/home/data/repositories/home_preferences_repository_impl.dart";
 import "package:wspace/features/home/data/repositories/home_repository_impl.dart";
@@ -45,6 +64,12 @@ import "package:wspace/features/splash/data/repositories/splash_repository_impl.
 import "package:wspace/features/splash/domain/repositories/splash_repository.dart";
 import "package:wspace/features/splash/domain/use_cases/get_startup_destination_use_case.dart";
 import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
+import "package:wspace/features/workspace_details/data/data_sources/workspace_details_remote_data_source.dart";
+import "package:wspace/features/workspace_details/data/repositories/workspace_details_repository_impl.dart";
+import "package:wspace/features/workspace_details/domain/repositories/workspace_details_repository.dart";
+import "package:wspace/features/workspace_details/domain/use_cases/get_workspace_details_use_case.dart";
+import "package:wspace/features/workspace_details/domain/use_cases/get_workspace_rooms_use_case.dart";
+import "package:wspace/features/workspace_details/presentation/cubit/workspace_details_cubit.dart";
 
 final GetIt getIt = GetIt.instance;
 
@@ -78,6 +103,9 @@ Future<void> setupDependencies() async {
   _setupOnboarding();
   _setupAuth();
   _setupHome();
+  _setupConnectivity();
+  _setupWorkspaceDetails();
+  _setupBookings();
 }
 
 void _setupAuth() {
@@ -215,6 +243,101 @@ void _setupHome() {
       getIt<GetRecentSearchesUseCase>(),
       getIt<AddRecentSearchUseCase>(),
       getIt<ClearRecentSearchesUseCase>(),
+    ),
+  );
+}
+
+void _setupConnectivity() {
+  getIt.registerLazySingleton<ConnectivityRepository>(
+    () => ConnectivityRepositoryImpl(getIt<NetworkInfo>()),
+  );
+  getIt.registerLazySingleton<WatchConnectionUseCase>(
+    () => WatchConnectionUseCase(getIt<ConnectivityRepository>()),
+  );
+  getIt.registerFactory<ConnectivityCubit>(
+    () => ConnectivityCubit(getIt<WatchConnectionUseCase>()),
+  );
+}
+
+void _setupWorkspaceDetails() {
+  getIt.registerLazySingleton<WorkspaceDetailsRemoteDataSource>(
+    () => WorkspaceDetailsRemoteDataSourceImpl(getIt<FirebaseFirestore>()),
+  );
+  getIt.registerLazySingleton<WorkspaceDetailsRepository>(
+    () => WorkspaceDetailsRepositoryImpl(
+      getIt<WorkspaceDetailsRemoteDataSource>(),
+    ),
+  );
+  getIt.registerLazySingleton<GetWorkspaceDetailsUseCase>(
+    () => GetWorkspaceDetailsUseCase(getIt<WorkspaceDetailsRepository>()),
+  );
+  getIt.registerLazySingleton<GetWorkspaceRoomsUseCase>(
+    () => GetWorkspaceRoomsUseCase(getIt<WorkspaceDetailsRepository>()),
+  );
+  getIt.registerFactory<WorkspaceDetailsCubit>(
+    () => WorkspaceDetailsCubit(
+      getIt<GetWorkspaceDetailsUseCase>(),
+      getIt<GetWorkspaceRoomsUseCase>(),
+    ),
+  );
+}
+
+void _setupBookings() {
+  getIt.registerLazySingleton<BookingRemoteDataSource>(
+    () => BookingRemoteDataSourceImpl(
+      getIt<FirebaseFirestore>(),
+      getIt<FirebaseAuth>(),
+    ),
+  );
+  getIt.registerLazySingleton<BookingRepository>(
+    () => BookingRepositoryImpl(
+      getIt<BookingRemoteDataSource>(),
+      getIt<NetworkInfo>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<GetBookingTargetUseCase>(
+    () => GetBookingTargetUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<WatchRoomOccupancyUseCase>(
+    () => WatchRoomOccupancyUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<ApplyPromoCodeUseCase>(
+    () => ApplyPromoCodeUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<CreateBookingUseCase>(
+    () => CreateBookingUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<GetBookingUseCase>(
+    () => GetBookingUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<RescheduleBookingUseCase>(
+    () => RescheduleBookingUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<CancelBookingUseCase>(
+    () => CancelBookingUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<WatchMyBookingsUseCase>(
+    () => WatchMyBookingsUseCase(getIt<BookingRepository>()),
+  );
+  getIt.registerLazySingleton<WatchBookingUseCase>(
+    () => WatchBookingUseCase(getIt<BookingRepository>()),
+  );
+
+  getIt.registerFactory<BookingScheduleCubit>(
+    () => BookingScheduleCubit(
+      getIt<GetBookingTargetUseCase>(),
+      getIt<GetBookingUseCase>(),
+      getIt<WatchRoomOccupancyUseCase>(),
+      getIt<RescheduleBookingUseCase>(),
+    ),
+  );
+  // The Draft Comes From The Schedule Screen Through The Route
+  getIt.registerFactoryParam<BookingReviewCubit, BookingDraft, void>(
+    (draft, _) => BookingReviewCubit(
+      getIt<ApplyPromoCodeUseCase>(),
+      getIt<CreateBookingUseCase>(),
+      draft,
     ),
   );
 }

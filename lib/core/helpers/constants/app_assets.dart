@@ -26,6 +26,13 @@ abstract class AppAssets {
   static const String notificationIcon = "$svgsPath/home/notification.svg";
   static const String noInternet = "$imagesPath/home/no_internet.png";
 
+  // Booking
+  static const String bookingSent = "$imagesPath/booking/sent_rent.png";
+  static const String offlineWifi = "$imagesPath/booking/get_offline.png";
+  static const String onlineWifi = "$imagesPath/booking/back_online.png";
+  static const String locationPin = "$svgsPath/booking/location.svg";
+  static const String starIcon = "$svgsPath/booking/star.svg";
+
   // Splash
   static const String splashTopShape = "$imagesPath/splash/top-shape.svg";
   static const String splashBottomShape = "$imagesPath/splash/bottom-shape.svg";

@@ -9,4 +9,9 @@ abstract class Routes {
   static const String searchScreen = "searchScreen";
   static const String notificationsScreen = "notificationsScreen";
   static const String workspaceDetailsScreen = "workspaceDetailsScreen";
+  static const String roomDetailsScreen = "roomDetailsScreen";
+  static const String photoViewerScreen = "photoViewerScreen";
+  static const String bookingScheduleScreen = "bookingScheduleScreen";
+  static const String bookingReviewScreen = "bookingReviewScreen";
+  static const String bookingDoneScreen = "bookingDoneScreen";
 }

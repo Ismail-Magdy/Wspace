@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:wspace/core/helpers/constants/app_assets.dart";
+import "package:wspace/core/routing/route_arguments.dart";
 import "package:wspace/core/theming/app_colors.dart";
 import "package:wspace/core/widgets/base_placeholder_screen.dart";
 import "package:wspace/core/widgets/exit_confirmation_wrapper.dart";
@@ -8,17 +9,22 @@ import "package:wspace/features/root/presentation/widgets/root_nav_bar.dart";
 /// The Signed In Shell. Tabs Live In An IndexedStack So Each Keeps Its State
 /// And Data When The User Switches Away And Back.
 class RootScreen extends StatefulWidget {
-  const RootScreen({super.key, required this.homeTab});
+  const RootScreen({
+    super.key,
+    required this.homeTab,
+    this.initialTab = RootTab.home,
+  });
 
   /// Built By The Router, So The Root Feature Never Imports The Home Feature.
   final Widget homeTab;
+  final RootTab initialTab;
 
   @override
   State<RootScreen> createState() => _RootScreenState();
 }
 
 class _RootScreenState extends State<RootScreen> {
-  static const int _homeIndex = 0;
+  static final int _homeIndex = RootTab.home.index;
 
   static const List<RootNavItem> _items = [
     RootNavItem(
@@ -43,7 +49,7 @@ class _RootScreenState extends State<RootScreen> {
     ),
   ];
 
-  int _currentIndex = _homeIndex;
+  late int _currentIndex = widget.initialTab.index;
 
   void _selectTab(int index) {
     if (index != _currentIndex) {

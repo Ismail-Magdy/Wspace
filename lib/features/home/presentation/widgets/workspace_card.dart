@@ -8,7 +8,7 @@ import "package:wspace/core/theming/app_colors.dart";
 import "package:wspace/core/theming/app_fonts.dart";
 import "package:wspace/core/theming/font_weight_helper.dart";
 import "package:wspace/features/home/domain/entities/workspace.dart";
-import "package:wspace/features/home/presentation/widgets/network_photo.dart";
+import "package:wspace/core/widgets/network_photo.dart";
 
 /// Shared By The Home List And The Search Results.
 class WorkspaceCard extends StatefulWidget {
@@ -30,7 +30,7 @@ class _WorkspaceCardState extends State<WorkspaceCard> {
   void _openDetails() {
     context.pushNamed(
       Routes.workspaceDetailsScreen,
-      arguments: widget.workspace.name,
+      arguments: widget.workspace.id,
     );
   }
 
