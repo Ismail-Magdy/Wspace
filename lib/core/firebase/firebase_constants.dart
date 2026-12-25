@@ -11,6 +11,10 @@ abstract class FirebaseConstants {
   static const String favoritesCollection = "favorites";
   static const String promoCodesCollection = "promo_codes";
   static const String pointsTransactionsCollection = "points_transactions";
+  static const String appSettingsCollection = "app_settings";
+
+  /// The Single Settings Document Written By The Admin App.
+  static const String appSettingsGlobalDoc = "global";
 
   // Storage Paths
   static const String userAvatarsPath = "users/avatars";
@@ -31,6 +35,11 @@ abstract class FirebaseConstants {
   static const String fieldPhone = "phone";
   static const String fieldPhotoUrl = "photoUrl";
   static const String fieldPoints = "points";
+  static const String fieldNotificationsEnabled = "notificationsEnabled";
+
+  /// The Promo Code Of The Latest Points Redemption. The Security Rules
+  /// Use It To Match The Points Taken With The Code Created.
+  static const String fieldLastRedeemedCode = "lastRedeemedCode";
 
   // Workspace Document Fields
   static const String fieldGovernorate = "governorate";
@@ -117,6 +126,28 @@ abstract class FirebaseConstants {
   static const String fieldUsedCount = "usedCount";
   static const String fieldMinOrderAmount = "minOrderAmount";
   static const String discountTypePercentage = "percentage";
+
+  /// Codes Bought With Points Belong To One User.
+  static const String fieldSource = "source";
+  static const String fieldOwnerUserId = "ownerUserId";
+  static const String fieldOwnerUserName = "ownerUserName";
+  static const String fieldPointsSpent = "pointsSpent";
+
+  /// The Booking That Used The Code Last. The Security Rules Use It To Count
+  /// A Use Only Together With A New Booking Of The Same User.
+  static const String fieldLastUsedBookingId = "lastUsedBookingId";
+  static const String promoSourcePointsRedemption = "points_redemption";
+
+  // Points Transaction Fields: users/{uid}/points_transactions/{code}
+  static const String fieldType = "type";
+  static const String fieldAmount = "amount";
+  static const String pointsTransactionRedeem = "redeem";
+
+  // App Settings Fields: app_settings/global
+  static const String fieldSupportPhone = "supportPhone";
+  static const String fieldSupportWhatsApp = "supportWhatsApp";
+  static const String fieldPointsPerCompletedBooking =
+      "pointsPerCompletedBooking";
 
   // Banner Document Fields
   static const String fieldImageUrl = "imageUrl";

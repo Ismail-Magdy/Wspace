@@ -2,6 +2,7 @@ import "package:fake_cloud_firestore/fake_cloud_firestore.dart";
 import "package:firebase_auth_mocks/firebase_auth_mocks.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:google_sign_in/google_sign_in.dart";
+import "package:wspace/core/firebase/google_sign_in_client.dart";
 import "package:mocktail/mocktail.dart";
 import "package:wspace/core/firebase/failure.dart";
 import "package:wspace/core/firebase/firebase_constants.dart";
@@ -31,7 +32,11 @@ void main() {
   });
 
   AuthRemoteDataSourceImpl buildDataSource(MockFirebaseAuth auth) {
-    return AuthRemoteDataSourceImpl(auth, firestore, googleSignIn);
+    return AuthRemoteDataSourceImpl(
+      auth,
+      firestore,
+      GoogleSignInClient(googleSignIn),
+    );
   }
 
   group("sign up", () {

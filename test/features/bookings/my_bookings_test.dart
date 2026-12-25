@@ -316,6 +316,7 @@ void main() {
           getBooking,
           watchOccupancy,
           MockReschedule(),
+          profileCheck(),
           clock: () => testNow,
         ),
       );

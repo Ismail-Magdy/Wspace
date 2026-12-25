@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 import "package:wspace/core/helpers/constants/app_assets.dart";
 import "package:wspace/core/routing/route_arguments.dart";
 import "package:wspace/core/theming/app_colors.dart";
-import "package:wspace/core/widgets/base_placeholder_screen.dart";
 import "package:wspace/core/widgets/exit_confirmation_wrapper.dart";
 import "package:wspace/features/root/presentation/widgets/root_nav_bar.dart";
 
@@ -14,6 +13,7 @@ class RootScreen extends StatefulWidget {
     required this.homeTab,
     required this.bookingsTab,
     required this.favoritesTab,
+    required this.profileTab,
     this.initialTab = RootTab.home,
   });
 
@@ -21,6 +21,7 @@ class RootScreen extends StatefulWidget {
   final Widget homeTab;
   final Widget bookingsTab;
   final Widget favoritesTab;
+  final Widget profileTab;
   final RootTab initialTab;
 
   @override
@@ -93,8 +94,7 @@ class _RootScreenState extends State<RootScreen> {
             _lazy(RootTab.home, widget.homeTab),
             _lazy(RootTab.bookings, widget.bookingsTab),
             _lazy(RootTab.favorites, widget.favoritesTab),
-            // Placeholder Until The Profile Feature
-            const BasePlaceholderScreen(title: "حسابي"),
+            _lazy(RootTab.profile, widget.profileTab),
           ],
         ),
         bottomNavigationBar: RootNavBar(

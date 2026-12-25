@@ -1,6 +1,6 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import "package:google_sign_in/google_sign_in.dart";
+import "package:wspace/core/firebase/google_sign_in_client.dart";
 import "package:wspace/core/firebase/failure.dart";
 import "package:wspace/core/firebase/firebase_constants.dart";
 import "package:wspace/features/auth/data/models/user_model.dart";
@@ -29,8 +29,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
-  final GoogleSignIn _googleSignIn;
-  Future<void>? _googleInitialization;
+  final GoogleSignInClient _googleSignIn;
 
   CollectionReference<Map<String, dynamic>> get _users =>
       _firestore.collection(FirebaseConstants.usersCollection);
@@ -84,7 +83,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<AuthUser> signInWithGoogle() async {
-    await _ensureGoogleInitialized();
     final account = await _googleSignIn.authenticate();
     final idToken = account.authentication.idToken;
     if (idToken == null) {
@@ -127,23 +125,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> signOut() async {
     await _auth.signOut();
-    try {
-      // Clears The Google Session So The Picker Shows Again Next Time
-      await _ensureGoogleInitialized();
-      await _googleSignIn.signOut();
-    } on Object {
-      // Nothing To Clear When The User Did Not Use Google
-    }
-  }
-
-  /// Initializes Google Sign In Once. A Failed Attempt Is Retried Next Time.
-  Future<void> _ensureGoogleInitialized() {
-    return _googleInitialization ??= _googleSignIn.initialize().catchError((
-      Object error,
-    ) {
-      _googleInitialization = null;
-      throw error;
-    });
+    await _googleSignIn.signOut();
   }
 
   Future<void> _createProfileIfMissing(

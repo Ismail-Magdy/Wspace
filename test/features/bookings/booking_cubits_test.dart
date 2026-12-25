@@ -12,6 +12,7 @@ import "package:wspace/features/bookings/domain/use_cases/apply_promo_code_use_c
 import "package:wspace/features/bookings/domain/use_cases/get_booking_target_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/reschedule_booking_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/watch_room_occupancy_use_case.dart";
+import "package:wspace/features/bookings/domain/use_cases/check_booking_profile_use_case.dart";
 import "package:wspace/features/bookings/presentation/cubit/booking_review_cubit.dart";
 import "package:wspace/features/bookings/presentation/cubit/booking_review_state.dart";
 import "package:wspace/features/bookings/presentation/cubit/booking_schedule_cubit.dart";
@@ -59,6 +60,7 @@ void main() {
         getBooking,
         watchOccupancy,
         reschedule,
+        profileCheck(),
         clock: () => testNow,
       );
     });
@@ -76,6 +78,23 @@ void main() {
     }
 
     const createArgs = BookingScheduleArgs(workspaceId: "w1", roomId: "r1");
+
+    test("a profile missing required data asks to complete it", () async {
+      final blocked = BookingScheduleCubit(
+        getTarget,
+        getBooking,
+        watchOccupancy,
+        reschedule,
+        profileCheck(isComplete: false),
+        clock: () => testNow,
+      );
+      addTearDown(blocked.close);
+
+      await blocked.load(createArgs);
+
+      expect(blocked.state, const BookingScheduleNeedsProfile());
+      verifyNever(() => getTarget(any()));
+    });
 
     test("opens on the first open day and waits for its hours", () async {
       await cubit.load(createArgs);
@@ -236,7 +255,12 @@ void main() {
     setUp(() {
       applyPromo = MockApplyPromo();
       createBooking = MockCreateBooking();
-      cubit = BookingReviewCubit(applyPromo, createBooking, draft());
+      cubit = BookingReviewCubit(
+        applyPromo,
+        createBooking,
+        profileCheck(),
+        draft(),
+      );
     });
 
     tearDown(() => cubit.close());
@@ -282,6 +306,36 @@ void main() {
       final state = cubit.state as BookingReviewEditing;
       expect(state.submitError, "اتحجز");
       expect(state.mustChooseAgain, isTrue);
+    });
+
+    test("an incomplete profile is asked for before booking", () async {
+      final blocked = BookingReviewCubit(
+        applyPromo,
+        createBooking,
+        profileCheck(isComplete: false),
+        draft(),
+      );
+      addTearDown(blocked.close);
+
+      await blocked.confirm();
+
+      expect((blocked.state as BookingReviewEditing).needsProfile, isTrue);
+      verifyNever(() => createBooking(any()));
+    });
+
+    test("a booking refused for missing data asks for it too", () async {
+      when(() => createBooking(any())).thenAnswer(
+        (_) async => const AppFailure(
+          ValidationFailure(
+            "كمّل بياناتك",
+            code: CheckBookingProfileUseCase.incompleteProfileCode,
+          ),
+        ),
+      );
+      await cubit.confirm();
+      final state = cubit.state as BookingReviewEditing;
+      expect(state.needsProfile, isTrue);
+      expect(state.submitError, isNull);
     });
 
     test("other failures stay on the review", () async {

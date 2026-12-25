@@ -17,6 +17,11 @@ class BookingScheduleLoading extends BookingScheduleState {
   const BookingScheduleLoading();
 }
 
+/// The Profile Lacks Data A Booking Needs, So The User Completes It First.
+class BookingScheduleNeedsProfile extends BookingScheduleState {
+  const BookingScheduleNeedsProfile();
+}
+
 class BookingScheduleFailure extends BookingScheduleState {
   const BookingScheduleFailure(this.message, {this.isOffline = false});
 

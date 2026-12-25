@@ -24,6 +24,7 @@ import "package:wspace/features/bookings/presentation/cubit/booking_schedule_sta
 import "package:wspace/features/bookings/presentation/widgets/booking_labels.dart";
 import "package:wspace/features/bookings/presentation/widgets/booking_skeleton_data.dart";
 import "package:wspace/features/bookings/presentation/widgets/booking_workspace_card.dart";
+import "package:wspace/features/bookings/presentation/widgets/complete_profile_dialog.dart";
 import "package:wspace/features/bookings/presentation/widgets/selectable_tile.dart";
 
 /// Picks The Day, Arrival Time, And Duration. With A Booking In The Args It
@@ -33,8 +34,22 @@ class BookingScheduleScreen extends StatelessWidget {
 
   final BookingScheduleArgs args;
 
-  void _onStateChange(BuildContext context, BookingScheduleState state) {
+  Future<void> _onStateChange(
+    BuildContext context,
+    BookingScheduleState state,
+  ) async {
     switch (state) {
+      case BookingScheduleNeedsProfile():
+        final cubit = context.read<BookingScheduleCubit>();
+        final saved = await completeProfileForBooking(context);
+        if (!context.mounted) {
+          return;
+        }
+        if (saved) {
+          await cubit.load(args);
+        } else {
+          context.pop();
+        }
       case BookingScheduleLoaded(:final message?):
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -65,6 +80,7 @@ class BookingScheduleScreen extends StatelessWidget {
     return BlocConsumer<BookingScheduleCubit, BookingScheduleState>(
       listenWhen: (previous, current) =>
           current is BookingRescheduled ||
+          current is BookingScheduleNeedsProfile ||
           (current is BookingScheduleLoaded && current.message != null),
       listener: _onStateChange,
       buildWhen: (_, current) => current is! BookingRescheduled,
@@ -79,7 +95,9 @@ class BookingScheduleScreen extends StatelessWidget {
             title: title,
             state: state,
           ),
-          BookingScheduleLoading() || BookingRescheduled() => Skeletonizer(
+          BookingScheduleLoading() ||
+          BookingScheduleNeedsProfile() ||
+          BookingRescheduled() => Skeletonizer(
             child: _ScheduleContent(title: title, state: _skeletonState),
           ),
         };

@@ -98,6 +98,7 @@ class _RootTestRouter extends AppRouter {
         homeTab: _CounterTab(),
         bookingsTab: Center(child: Text("حجوزاتي")),
         favoritesTab: Center(child: Text("المساحات المفضلة")),
+        profileTab: Center(child: Text("حسابي الشخصي")),
       ),
     );
   }

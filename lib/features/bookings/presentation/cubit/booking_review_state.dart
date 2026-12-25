@@ -19,6 +19,7 @@ class BookingReviewEditing extends BookingReviewState {
     this.isSubmitting = false,
     this.submitError,
     this.mustChooseAgain = false,
+    this.needsProfile = false,
   });
 
   final bool isCheckingPromo;
@@ -32,6 +33,9 @@ class BookingReviewEditing extends BookingReviewState {
   /// Goes Back To Pick Again.
   final bool mustChooseAgain;
 
+  /// The Profile Lacks Data A Booking Needs; Shown Once As A Dialog.
+  final bool needsProfile;
+
   bool get isBusy => isCheckingPromo || isSubmitting;
 
   @override
@@ -42,6 +46,7 @@ class BookingReviewEditing extends BookingReviewState {
     isSubmitting,
     submitError,
     mustChooseAgain,
+    needsProfile,
   ];
 }
 

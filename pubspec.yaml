@@ -33,6 +33,7 @@ dependencies:
   share_plus: ^12.0.2
   flutter_native_splash: ^2.4.8
   google_sign_in: ^7.2.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -56,11 +57,13 @@ flutter:
     - assets/images/on_boarding/
     - assets/images/home/
     - assets/images/booking/
+    - assets/images/profile/
     - assets/icons/
     - assets/svgs/auth/
     - assets/svgs/root/
     - assets/svgs/home/
     - assets/svgs/booking/
+    - assets/svgs/profile/
     - assets/lotties/
 
   fonts:

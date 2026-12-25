@@ -21,8 +21,10 @@ PromoCode _promo({
   double? minOrder,
   bool isPercentage = true,
   double value = 10,
+  bool isForAnotherUser = false,
 }) => PromoCode(
   code: "SAVE10",
+  isForAnotherUser: isForAnotherUser,
   isPercentage: isPercentage,
   value: value,
   isActive: isActive,
@@ -203,6 +205,13 @@ void main() {
       );
       verify(() => repository.findPromoCode("SAVE10")).called(1);
       expect(result, isA<AppSuccess<PromoDiscount>>());
+    });
+
+    test("a code bought by another user is refused", () async {
+      expect(
+        await errorFor(_promo(isForAnotherUser: true)),
+        "الكود ده خاص بحساب تاني",
+      );
     });
 
     test("an empty code is rejected without a lookup", () async {

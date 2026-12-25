@@ -10,6 +10,7 @@ import "package:wspace/core/firebase/failure.dart";
 import "package:wspace/core/helpers/abstracts/network_info.dart";
 import "package:wspace/core/helpers/constants/room_types.dart";
 import "package:wspace/features/bookings/data/data_sources/booking_remote_data_source.dart";
+import "package:wspace/features/bookings/domain/use_cases/check_booking_profile_use_case.dart";
 import "package:wspace/features/bookings/data/models/booking_model.dart";
 import "package:wspace/features/bookings/data/models/promo_code_model.dart";
 import "package:wspace/features/bookings/data/repositories/booking_repository_impl.dart";
@@ -44,7 +45,11 @@ void main() {
       random: Random(7),
       clock: () => testNow,
     );
-    await firestore.doc("users/u1").set({"name": "منى", "phone": "0100"});
+    await firestore.doc("users/u1").set({
+      "name": "منى",
+      "phone": "01012345678",
+      "governorate": "القليوبية",
+    });
     await firestore.doc("workspaces/w1").set({
       "name": "مساحة بنها",
       "governorate": "القليوبية",
@@ -154,6 +159,52 @@ void main() {
       );
     });
 
+    test("a profile missing its phone or governorate cannot book", () async {
+      await firestore.doc("users/u1").set({"name": "منى"});
+      expect(await source.isProfileComplete(), isFalse);
+      await expectLater(
+        createAt(10),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (failure) => failure.code,
+            "code",
+            CheckBookingProfileUseCase.incompleteProfileCode,
+          ),
+        ),
+      );
+    });
+
+    test("a promo code counts its use and turns off when used up", () async {
+      final promo = await firestore.collection("promo_codes").add({
+        "code": "ONCE",
+        "discountType": "percentage",
+        "discountValue": 10,
+        "maxUses": 1,
+        "usedCount": 0,
+        "isActive": true,
+      });
+      final found = await source.findPromoCode("ONCE");
+      final forTarget = await source.fetchTarget("w1", "r1");
+
+      final created = await source.createBooking(
+        draft(forTarget: forTarget).withPromo(found!.discount),
+      );
+
+      final saved = (await promo.get()).data()!;
+      expect(saved["usedCount"], 1);
+      expect(saved["isActive"], isFalse);
+      expect(saved["lastUsedBookingId"], created.code);
+      await expectLater(
+        source.createBooking(
+          draft(
+            forTarget: forTarget,
+            at: schedule(startHour: 14),
+          ).withPromo(found.discount),
+        ),
+        throwsA(isA<ValidationFailure>()),
+      );
+    });
+
     test("a price change since the screen loaded is refused", () async {
       final forTarget = await source.fetchTarget("w1", "r1");
       await room("r1").update({"discountedHourlyPrice": 40});
@@ -249,6 +300,17 @@ void main() {
     expect(promo.value, 15);
     expect(promo.isActive, isTrue);
     expect(await source.findPromoCode("NOPE"), isNull);
+  });
+
+  test("a code bought by another user is marked as theirs", () async {
+    await firestore.collection("promo_codes").doc("WSP-ABCDE").set({
+      "code": "WSP-ABCDE",
+      "discountValue": 10,
+      "ownerUserId": "someone-else",
+    });
+    final promo = await source.findPromoCode("WSP-ABCDE");
+    expect(promo!.isForAnotherUser, isTrue);
+    expect(promo.discount.promoId, "WSP-ABCDE");
   });
 
   group("BookingModel", () {

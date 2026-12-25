@@ -3,11 +3,13 @@ import "dart:async";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:wspace/core/firebase/app_result.dart";
 import "package:wspace/core/firebase/failure.dart";
+import "package:wspace/core/helpers/abstracts/use_case.dart";
 import "package:wspace/core/helpers/constants/app_constants.dart";
 import "package:wspace/core/helpers/extensions/date_time_extension.dart";
 import "package:wspace/core/routing/route_arguments.dart";
 import "package:wspace/features/bookings/domain/entities/booking.dart";
 import "package:wspace/features/bookings/domain/entities/booking_target.dart";
+import "package:wspace/features/bookings/domain/use_cases/check_booking_profile_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/get_booking_target_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/get_booking_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/reschedule_booking_use_case.dart";
@@ -22,7 +24,8 @@ class BookingScheduleCubit extends Cubit<BookingScheduleState> {
     this._getTarget,
     this._getBooking,
     this._watchOccupancy,
-    this._reschedule, {
+    this._reschedule,
+    this._checkProfile, {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now,
        super(const BookingScheduleLoading());
@@ -31,6 +34,7 @@ class BookingScheduleCubit extends Cubit<BookingScheduleState> {
   final GetBookingUseCase _getBooking;
   final WatchRoomOccupancyUseCase _watchOccupancy;
   final RescheduleBookingUseCase _reschedule;
+  final CheckBookingProfileUseCase _checkProfile;
   final DateTime Function() _clock;
 
   StreamSubscription<AppResult<Map<int, List<String>>>>? _occupancySubscription;
@@ -42,6 +46,18 @@ class BookingScheduleCubit extends Cubit<BookingScheduleState> {
 
   Future<void> load(BookingScheduleArgs args) async {
     emit(const BookingScheduleLoading());
+
+    // A New Booking Waits For A Complete Profile. If The Check Itself
+    // Fails, Confirming Checks Again Before Anything Is Written.
+    if (!args.isReschedule) {
+      final profile = await _checkProfile(const NoParams());
+      if (isClosed) {
+        return;
+      }
+      if (profile case AppSuccess(data: false)) {
+        return emit(const BookingScheduleNeedsProfile());
+      }
+    }
 
     Booking? booking;
     final code = args.bookingId;

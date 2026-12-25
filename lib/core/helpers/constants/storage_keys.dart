@@ -6,4 +6,7 @@ abstract class StorageKeys {
 
   /// Favorite Workspace Ids, Kept Per Account: Followed By The User's Uid.
   static const String favoriteIdsPrefix = "fav_ids_";
+
+  /// The Notifications Switch, Per Account: Followed By The User's Uid.
+  static const String notificationsEnabledPrefix = "notifications_enabled_";
 }

@@ -31,6 +31,20 @@ import "package:wspace/features/home/presentation/screens/search_screen.dart";
 import "package:wspace/features/notifications/presentation/screens/notifications_screen.dart";
 import "package:wspace/features/onboarding/presentation/cubit/onboarding_cubit.dart";
 import "package:wspace/features/onboarding/presentation/screens/onboarding_screen.dart";
+import "package:wspace/features/profile/domain/entities/voucher.dart";
+import "package:wspace/features/profile/presentation/cubit/app_settings_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/edit_profile_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/logout_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/points_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/profile_cubit.dart";
+import "package:wspace/features/profile/presentation/cubit/redeem_points_cubit.dart";
+import "package:wspace/features/profile/presentation/screens/edit_profile_screen.dart";
+import "package:wspace/features/profile/presentation/screens/logout_screen.dart";
+import "package:wspace/features/profile/presentation/screens/personal_info_screen.dart";
+import "package:wspace/features/profile/presentation/screens/points_screen.dart";
+import "package:wspace/features/profile/presentation/screens/profile_screen.dart";
+import "package:wspace/features/profile/presentation/screens/redeem_points_screen.dart";
+import "package:wspace/features/profile/presentation/screens/redeem_success_screen.dart";
 import "package:wspace/features/root/presentation/screens/root_screen.dart";
 import "package:wspace/features/splash/presentation/cubit/splash_cubit.dart";
 import "package:wspace/features/splash/presentation/screens/splash_screen.dart";
@@ -111,6 +125,17 @@ class AppRouter {
             favoritesTab: BlocProvider<FavoriteWorkspacesCubit>(
               create: (_) => getIt<FavoriteWorkspacesCubit>(),
               child: const FavoritesScreen(),
+            ),
+            profileTab: MultiBlocProvider(
+              providers: [
+                BlocProvider<ProfileCubit>(
+                  create: (_) => getIt<ProfileCubit>()..start(),
+                ),
+                BlocProvider<AppSettingsCubit>(
+                  create: (_) => getIt<AppSettingsCubit>()..load(),
+                ),
+              ],
+              child: const ProfileScreen(),
             ),
           ),
         );
@@ -201,6 +226,68 @@ class AppRouter {
           builder: (_) => BlocProvider<BookingDetailsCubit>(
             create: (_) => getIt<BookingDetailsCubit>()..watch(code),
             child: BookingDetailsScreen(code: code),
+          ),
+        );
+
+      case Routes.personalInfoScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => BlocProvider<ProfileCubit>(
+            create: (_) => getIt<ProfileCubit>()..start(),
+            child: const PersonalInfoScreen(),
+          ),
+        );
+
+      // Pops With True Once Saved
+      case Routes.editProfileScreen:
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) => BlocProvider<EditProfileCubit>(
+            create: (_) => getIt<EditProfileCubit>()..load(),
+            child: const EditProfileScreen(),
+          ),
+        );
+
+      case Routes.pointsScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider<PointsCubit>(
+                create: (_) => getIt<PointsCubit>()..start(),
+              ),
+              BlocProvider<AppSettingsCubit>(
+                create: (_) => getIt<AppSettingsCubit>()..load(),
+              ),
+            ],
+            child: const PointsScreen(),
+          ),
+        );
+
+      case Routes.redeemPointsScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => BlocProvider<RedeemPointsCubit>(
+            create: (_) => getIt<RedeemPointsCubit>()..start(),
+            child: const RedeemPointsScreen(),
+          ),
+        );
+
+      case Routes.redeemSuccessScreen:
+        return switch (settings.arguments) {
+          final Voucher voucher => _page(
+            settings,
+            RedeemSuccessScreen(voucher: voucher),
+          ),
+          _ => _unknown(settings),
+        };
+
+      case Routes.logoutScreen:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => BlocProvider<LogoutCubit>(
+            create: (_) => getIt<LogoutCubit>(),
+            child: const LogoutScreen(),
           ),
         );
 

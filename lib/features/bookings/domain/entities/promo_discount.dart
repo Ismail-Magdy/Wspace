@@ -5,9 +5,13 @@ class PromoDiscount extends Equatable {
     required this.code,
     required this.isPercentage,
     required this.value,
+    this.promoId = "",
   });
 
   final String code;
+
+  /// The promo_codes Document, So The Booking Can Count A Use Of It.
+  final String promoId;
   final bool isPercentage;
   final double value;
 
@@ -20,5 +24,5 @@ class PromoDiscount extends Equatable {
   }
 
   @override
-  List<Object?> get props => [code, isPercentage, value];
+  List<Object?> get props => [code, isPercentage, value, promoId];
 }
