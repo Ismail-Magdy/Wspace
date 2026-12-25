@@ -93,7 +93,10 @@ class _RootTestRouter extends AppRouter {
   @override
   Route<dynamic> onGenerateRoute(RouteSettings settings) {
     return MaterialPageRoute(
-      builder: (_) => const RootScreen(homeTab: _CounterTab()),
+      builder: (_) => const RootScreen(
+        homeTab: _CounterTab(),
+        bookingsTab: Center(child: Text("حجوزاتي")),
+      ),
     );
   }
 }

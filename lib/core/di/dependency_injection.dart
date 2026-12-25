@@ -35,8 +35,10 @@ import "package:wspace/features/bookings/domain/use_cases/reschedule_booking_use
 import "package:wspace/features/bookings/domain/use_cases/watch_booking_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/watch_my_bookings_use_case.dart";
 import "package:wspace/features/bookings/domain/use_cases/watch_room_occupancy_use_case.dart";
+import "package:wspace/features/bookings/presentation/cubit/booking_details_cubit.dart";
 import "package:wspace/features/bookings/presentation/cubit/booking_review_cubit.dart";
 import "package:wspace/features/bookings/presentation/cubit/booking_schedule_cubit.dart";
+import "package:wspace/features/bookings/presentation/cubit/my_bookings_cubit.dart";
 import "package:wspace/features/connectivity/data/repositories/connectivity_repository_impl.dart";
 import "package:wspace/features/connectivity/domain/repositories/connectivity_repository.dart";
 import "package:wspace/features/connectivity/domain/use_cases/watch_connection_use_case.dart";
@@ -330,6 +332,15 @@ void _setupBookings() {
       getIt<GetBookingUseCase>(),
       getIt<WatchRoomOccupancyUseCase>(),
       getIt<RescheduleBookingUseCase>(),
+    ),
+  );
+  getIt.registerFactory<MyBookingsCubit>(
+    () => MyBookingsCubit(getIt<WatchMyBookingsUseCase>()),
+  );
+  getIt.registerFactory<BookingDetailsCubit>(
+    () => BookingDetailsCubit(
+      getIt<WatchBookingUseCase>(),
+      getIt<CancelBookingUseCase>(),
     ),
   );
   // The Draft Comes From The Schedule Screen Through The Route

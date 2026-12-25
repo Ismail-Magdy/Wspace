@@ -1,6 +1,7 @@
 import "package:wspace/core/helpers/constants/app_constants.dart";
 import "package:wspace/core/helpers/extensions/date_time_extension.dart";
 import "package:wspace/core/helpers/extensions/int_extension.dart";
+import "package:wspace/features/bookings/domain/entities/booking.dart";
 import "package:wspace/features/bookings/domain/entities/booking_schedule.dart";
 import "package:wspace/features/bookings/domain/entities/booking_status.dart";
 
@@ -26,6 +27,13 @@ abstract class BookingLabels {
     BookingStatus.completed => "مكتمل",
     BookingStatus.cancelled => "ملغي",
   };
+
+  /// An Active Booking Whose Time Has Passed Reads As Ended Until The Admin
+  /// Marks It.
+  static String displayStatus(Booking booking, DateTime now) =>
+      booking.status.isActive && !booking.endTime.isAfter(now)
+      ? "منتهي"
+      : status(booking.status);
 
   static String payment(PaymentStatus status) => switch (status) {
     PaymentStatus.unpaid => "لم يتم الدفع",

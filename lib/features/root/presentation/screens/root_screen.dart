@@ -12,11 +12,13 @@ class RootScreen extends StatefulWidget {
   const RootScreen({
     super.key,
     required this.homeTab,
+    required this.bookingsTab,
     this.initialTab = RootTab.home,
   });
 
-  /// Built By The Router, So The Root Feature Never Imports The Home Feature.
+  /// Built By The Router, So The Root Feature Never Imports Other Features.
   final Widget homeTab;
+  final Widget bookingsTab;
   final RootTab initialTab;
 
   @override
@@ -51,11 +53,21 @@ class _RootScreenState extends State<RootScreen> {
 
   late int _currentIndex = widget.initialTab.index;
 
+  /// A Tab Is Built The First Time It Is Opened, So Its Data Is Not Loaded
+  /// Before The User Asks For It.
+  late final Set<int> _openedTabs = {_currentIndex};
+
   void _selectTab(int index) {
     if (index != _currentIndex) {
-      setState(() => _currentIndex = index);
+      setState(() {
+        _currentIndex = index;
+        _openedTabs.add(index);
+      });
     }
   }
+
+  Widget _lazy(RootTab tab, Widget child) =>
+      _openedTabs.contains(tab.index) ? child : const SizedBox.shrink();
 
   /// Back On Another Tab Returns Home First; Back On Home Asks To Exit.
   bool _handleBack() {
@@ -76,9 +88,9 @@ class _RootScreenState extends State<RootScreen> {
         body: IndexedStack(
           index: _currentIndex,
           children: [
-            widget.homeTab,
-            // Placeholders Until The Bookings, Favorites, And Profile Features
-            const BasePlaceholderScreen(title: "حجوزاتي"),
+            _lazy(RootTab.home, widget.homeTab),
+            _lazy(RootTab.bookings, widget.bookingsTab),
+            // Placeholders Until The Favorites And Profile Features
             const BasePlaceholderScreen(title: "المفضلة"),
             const BasePlaceholderScreen(title: "حسابي"),
           ],
